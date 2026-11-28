@@ -85,6 +85,23 @@ Yardımcı araçlar: `src/bkc.py` (BK Connect `.bkc` okuyucu; biçim ikili incel
 
 **Demo:** `APP_CONFIG=configs/guilin.yaml streamlit run app/app.py` (modeller `checkpoints_guilin/` altında olmalı).
 
+### Sunum arayüzü
+
+```bash
+python web/server.py            # tarayıcıda http://localhost:8000 açılır (Ctrl+C ile kapatın)
+```
+
+Rulman demo modellerini (`checkpoints_guilin/`) yükleyen, yerelde çalışan tek sayfalık arayüz. Ek paket gerekmez
+(Python standart kütüphanesindeki HTTP sunucusu; ön yüz düz HTML/CSS/JS, internet bağlantısı gerekmez).
+
+- **Canlı analiz:** örnek kayıtlar (sağlam + 4 arıza türü) veya kendi WAV dosyanız; iki modelin skoru, eşiği ve kararı;
+  kaydı dinleme, log mel spektrogram, autoencoder'ın yeniden ürettiği spektrogram ve fark haritası, pencere ve frekans
+  bandı başına hata. İsteğe bağlı +20/+10 dB beyaz gürültü ve tüm örneklerin karşılaştırma tablosu.
+- **Veri ve yöntem, Sonuçlar, Değerlendirme:** `results_guilin/` ve `results/` dosyalarından okunan grafikler.
+- Kısayollar: `1`–`5` örnek seçer, `Boşluk` oynatır. Doğrudan bağlantı: `?ornek=normal&gurultu=10&gorunum=fark&tumu=1`.
+- Seçenekler: `--port 8080`, `--no-browser`. Normal örnek, demo modelinin eşiğinin belirlendiği kalibrasyon dosyasından
+  (5. dosya) gelir; arızalı örnekleri model hiç görmedi.
+
 ---
 
 ## 1. Hızlı başlangıç
@@ -177,7 +194,8 @@ kalibrasyon kayıtlarıyla yeni eşik — düşüşün ne kadarının sıralama 
 configs/        config.yaml (gerçek veri), synthetic.yaml (hat testi)
 src/            data.py, features.py, models.py, detectors.py, metrics.py, noise.py, utils.py
 scripts/        hattın betikleri (yukarıdaki tablo)
-app/            app.py — Streamlit demosu
+app/            app.py — Streamlit demosu; examples/guilin/ — rulman örnek klipleri
+web/            server.py + static/ — sunum arayüzü (python web/server.py)
 tests/          pytest: bölünme/sızıntı, özellikler, model, ölçütler, gürültü, uçtan uca + demo
 tools/          mac_run.sh ve run_real.sh (tek komutla gerçek çalıştırma), collect_results.py (sonuç özeti JSON),
                 report_stats.py (tohum ortalamalı AUC ve eşleştirilmiş bootstrap farkı), make_figures.py (sunum grafikleri),

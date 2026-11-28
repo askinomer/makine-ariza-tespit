@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makine Sesinden Arıza Tespiti</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#giris">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="16" cy="16" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g fill="currentColor">
+          <circle cx="16" cy="5.75" r="2.6"/><circle cx="16" cy="26.25" r="2.6"/>
+          <circle cx="5.75" cy="16" r="2.6"/><circle cx="26.25" cy="16" r="2.6"/>
+          <circle cx="8.75" cy="8.75" r="2.6"/><circle cx="23.25" cy="23.25" r="2.6"/>
+          <circle cx="8.75" cy="23.25" r="2.6"/><circle cx="23.25" cy="8.75" r="2.6"/>
+        </g>
+      </svg>
+      <span>
+        <strong>Makine Sesinden Arıza Tespiti</strong>
+        <small>BMT448 Derin Öğrenmeye Giriş · Dönem Projesi</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#analiz">Analiz</a>
+      <a href="#yontem">Veri ve yöntem</a>
+      <a href="#sonuclar">Sonuçlar</a>
+      <a href="#degerlendirme">Değerlendirme</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Giriş -->
+  <section id="giris" class="intro">
+    <div class="wrap intro-in">
+      <div class="intro-text">
+        <p class="eyebrow">Rulman akustik kayıtları · denetimsiz anomali tespiti</p>
+        <h1>Rulmanın sesinden arızayı ayırt etmek</h1>
+        <p class="lead">
+          Model yalnızca sağlam rulmanların sesiyle eğitildi; arızalı bir örnek hiç görmedi.
+          Yeni bir kaydı, sağlam sesi ne kadar iyi açıklayabildiğine göre değerlendiriyor ve
+          açıklayamadığı kayıtları <em>arıza şüphesi</em> olarak işaretliyor.
+        </p>
+        <p class="lead-2">
+          Aşağıda eğitilmiş iki modeli gerçek kayıtlar üzerinde çalıştırabilir, kayıtları dinleyebilir
+          ve deneyin sonuçlarını inceleyebilirsiniz.
+        </p>
+      </div>
+      <dl class="facts" id="facts">
+        <div><dt>13.500</dt><dd>10 saniyelik klip · 5 durum × 9 çalışma koşulu</dd></div>
+        <div><dt>1,000</dt><dd>CNN autoencoder AUC · hiç görmediği koşullarda</dd></div>
+        <div><dt>0,881</dt><dd>Isolation Forest AUC · referans yöntem</dd></div>
+        <div><dt>%100 → %25</dt><dd>yeni koşulda yanlış alarm · eşik yeniden ayarlanınca</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 1. Analiz -->
+  <section id="analiz" class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">1</span>
+        <div>
+          <h2>Canlı analiz</h2>
+          <p>Bir kayıt seçin. İki model de aynı kaydı değerlendirir; skor eşiği aşarsa karar “arıza şüphesi” olur.</p>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <aside class="picker">
+          <div class="pick-group">
+            <div class="pick-label">Örnek kayıtlar <span id="ex-cond" class="muted"></span></div>
+            <ol class="ex-list" id="ex-list"></ol>
+          </div>
+
+          <div class="pick-group">
+            <div class="pick-label">Kendi kaydınız</div>
+            <label class="drop" id="drop">
+              <input type="file" id="file" accept=".wav,.flac,.ogg,audio/wav,audio/x-wav">
+              <span class="drop-main">WAV dosyası seçin</span>
+              <span class="drop-sub">veya buraya sürükleyin · tek kanal, ~10 sn</span>
+            </label>
+            <ol class="ex-list" id="up-list"></ol>
+          </div>
+
+          <div class="pick-group">
+            <div class="pick-label">Ek beyaz gürültü</div>
+            <div class="seg" id="snr-seg" role="radiogroup">
+              <button type="button" data-snr="" class="on" role="radio" aria-checked="true">Yok</button>
+              <button type="button" data-snr="20" role="radio" aria-checked="false">+20 dB</button>
+              <button type="button" data-snr="10" role="radio" aria-checked="false">+10 dB</button>
+            </div>
+            <p class="hint">SNR: sinyal gücünün gürültü gücüne oranı. 10 dB, gürültünün sinyalin onda biri kadar güçlü olduğu anlamına gelir.</p>
+          </div>
+
+          <button type="button" class="btn-ghost" id="run-all">Tüm örnekleri karşılaştır</button>
+          <p class="hint keys">Kısayollar: <kbd>1</kbd>–<kbd>5</kbd> örnek seçer, <kbd>Boşluk</kbd> oynatır.</p>
+        </aside>
+
+        <div class="result" id="result">
+          <div class="rec-head">
+            <div>
+              <div class="rec-kind" id="rec-kind">&nbsp;</div>
+              <h3 id="rec-title">Kayıt yükleniyor…</h3>
+              <div class="rec-meta" id="rec-meta">&nbsp;</div>
+            </div>
+            <div class="busy" id="busy" hidden><span></span>Analiz ediliyor</div>
+          </div>
+
+          <div class="player">
+            <button type="button" class="play" id="play" aria-label="Oynat">
+              <svg viewBox="0 0 20 20" class="i-play"><path d="M6 4.2v11.6L15.5 10z"/></svg>
+              <svg viewBox="0 0 20 20" class="i-pause"><path d="M5.5 4h3v12h-3zM11.5 4h3v12h-3z"/></svg>
+            </button>
+            <div class="wave-box"><canvas id="wave"></canvas></div>
+            <div class="time" id="time">0:00 / 0:00</div>
+            <audio id="audio" preload="auto"></audio>
+          </div>
+
+          <div class="verdicts" id="verdicts"></div>
+          <div class="truth" id="truth"></div>
+          <div class="notes" id="notes"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h4>Zaman–frekans görünümü</h4>
+              <div class="seg small" id="view-seg">
+                <button type="button" data-view="rec" class="on">Kayıt</button>
+                <button type="button" data-view="recon">Modelin ürettiği</button>
+                <button type="button" data-view="err">Fark</button>
+              </div>
+            </div>
+            <p class="panel-desc" id="view-desc"></p>
+            <div class="joint" id="joint">
+              <canvas id="joint-canvas"></canvas>
+              <canvas id="joint-over" class="over"></canvas>
+            </div>
+            <div class="legend-row" id="joint-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="batch" id="batch" hidden>
+        <div class="batch-head">
+          <h4>Tüm örnekler</h4>
+          <span class="muted" id="batch-sub"></span>
+        </div>
+        <table class="tbl" id="batch-table"></table>
+        <p class="batch-foot" id="batch-foot"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Veri ve yöntem -->
+  <section id="yontem" class="sec alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">2</span>
+        <div>
+          <h2>Veri ve yöntem</h2>
+          <p>Kayıtlar, işlem hattı ve modelin hiç görmediği koşullarda nasıl sınandığı.</p>
+        </div>
+      </div>
+
+      <div class="cols-2">
+        <div>
+          <h3 class="h3">Veri seti</h3>
+          <p>
+            Guilin Elektronik Teknoloji Üniversitesi'nin yayımladığı çok koşullu akustik rulman veri seti.
+            Bilyalı rulmanlar bir test düzeneğinde üç hızda ve üç yükte çalıştırılmış, her koşulda
+            50 dakika kesintisiz kayıt alınmıştır. B&amp;K 4966 mikrofon kanalı, 32.768 Hz.
+          </p>
+          <p>
+            Kayıtlar Brüel &amp; Kjær'in <code>.bkc</code> biçimindedir; bu biçim için açık bir okuyucu
+            bulunmadığından dosya yapısı çözülerek bir Python okuyucusu yazıldı (<code>src/bkc.py</code>).
+          </p>
+          <table class="tbl compact states">
+            <thead><tr><th>Durum</th><th>Açıklama</th><th class="r">Klip</th></tr></thead>
+            <tbody>
+              <tr><td><span class="dot ok"></span>Sağlam</td><td>Hasarsız rulman — eğitimde kullanılan tek durum</td><td class="r">2.700</td></tr>
+              <tr><td><span class="dot bad"></span>Dış bilezik</td><td>Dış bilezikte çukurlaşma</td><td class="r">2.700</td></tr>
+              <tr><td><span class="dot bad"></span>İç bilezik</td><td>İç bilezikte çukurlaşma</td><td class="r">2.700</td></tr>
+              <tr><td><span class="dot bad"></span>Kafes</td><td>Kafes kırığı</td><td class="r">2.700</td></tr>
+              <tr><td><span class="dot bad"></span>Bileşik</td><td>İç ve dış bilezikte birlikte çukurlaşma</td><td class="r">2.700</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 class="h3">Değerlendirme: koşul-dışı bırakma</h3>
+          <p>
+            Model, dokuz çalışma koşulundan sekizinin <em>yalnızca sağlam</em> kayıtlarıyla eğitilir ve
+            hiç görmediği dokuzuncu koşulda test edilir. Bu dokuz kez tekrarlanır. Böylece model
+            bir koşulu ezberleyerek değil, arızayı ayırt ederek başarılı olabilir.
+          </p>
+          <div class="loco">
+            <div class="loco-grid" id="loco-grid"></div>
+            <div class="loco-info" id="loco-info"></div>
+          </div>
+          <div class="split">
+            <div class="split-label">Her koşulun 50 dakikalık kaydı (10'ar dakikalık 5 dosya)</div>
+            <div class="split-bar">
+              <span class="s-train">1</span><span class="s-train">2</span><span class="s-train">3</span>
+              <span class="s-val">4</span><span class="s-cal">5</span>
+            </div>
+            <div class="split-key">
+              <span><i class="s-train"></i>eğitim</span>
+              <span><i class="s-val"></i>doğrulama (erken durdurma)</span>
+              <span><i class="s-cal"></i>eşik (95. persentil)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="h3 mt">İşlem hattı</h3>
+      <ol class="pipe">
+        <li>
+          <svg viewBox="0 0 80 40" class="pic"><path d="M2 20 Q6 4 10 20 T18 20 T26 20 Q29 8 32 20 T38 20 Q41 2 44 20 T52 20 Q55 12 58 20 T66 20 Q69 6 72 20 T78 20" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <b>Ses</b><span>10 sn, 32.768 Hz, tek kanal</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 80 40" class="pic"><g fill="currentColor"><rect x="4" y="4" width="72" height="32" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="8" y="26" width="64" height="6" opacity=".55"/><rect x="8" y="19" width="64" height="5" opacity=".35"/><rect x="8" y="13" width="64" height="4" opacity=".2"/><rect x="8" y="8" width="64" height="3" opacity=".1"/></g></svg>
+          <b>Log mel spektrogram</b><span>64 frekans bandı × 321 zaman adımı</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 80 40" class="pic"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="6" width="14" height="28"/><rect x="21" y="6" width="14" height="28"/><rect x="38" y="6" width="14" height="28"/><rect x="55" y="6" width="14" height="28"/></g><text x="74" y="24" font-size="9" fill="currentColor">…</text></svg>
+          <b>Pencereler</b><span>64 × 64, her biri ≈2 sn</span>
+        </li>
+        <li class="key">
+          <svg viewBox="0 0 80 40" class="pic"><g fill="currentColor" opacity=".85"><path d="M4 4 L34 15 L34 25 L4 36 Z" opacity=".35"/><rect x="36" y="15" width="8" height="10"/><path d="M76 4 L46 15 L46 25 L76 36 Z" opacity=".35"/></g></svg>
+          <b>CNN autoencoder</b><span>pencereyi 128 sayıya sıkıştırıp yeniden üretir · 1,1 M parametre</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 80 40" class="pic"><g fill="currentColor"><rect x="8" y="22" width="9" height="14" opacity=".4"/><rect x="21" y="18" width="9" height="18" opacity=".4"/><rect x="34" y="8" width="9" height="28"/><rect x="47" y="20" width="9" height="16" opacity=".4"/><rect x="60" y="12" width="9" height="24"/></g><path d="M4 16 H76" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.2"/></svg>
+          <b>Hata ve eşik</b><span>pencere hatalarının ortalaması, sağlam kalibrasyon kayıtlarının 95. persentiliyle karşılaştırılır</span>
+        </li>
+      </ol>
+      <p class="pipe-note">
+        Referans yöntem <b>Isolation Forest</b>, her frekans bandının zaman boyunca ortalama ve standart sapmasından
+        oluşan 128 boyutlu tek bir vektöre bakar (200 ağaç). İki yöntem de aynı kayıtlarla eğitilir, aynı kuralla eşiklenir.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. Sonuçlar -->
+  <section id="sonuclar" class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">3</span>
+        <div>
+          <h2>Sonuçlar</h2>
+          <p>Koşul-dışı bırakma, 9 kat. CNN autoencoder üç farklı tohumla eğitildi; değerler ortalamadır.</p>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="cols-2 charts">
+        <figure class="card">
+          <figcaption><b>Arıza türüne göre AUC</b><span>nokta: 9 koşulun ortalaması · çizgi: en kötü ve en iyi koşul</span></figcaption>
+          <div id="ch-fault"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><b>Test koşuluna göre Isolation Forest AUC</b><span>CNN autoencoder her hücrede 1,000</span></figcaption>
+          <div id="ch-cond"></div>
+        </figure>
+      </div>
+
+      <div class="cols-2 charts">
+        <figure class="card">
+          <figcaption><b>Ayrım payı</b><span>görülmemiş koşulda en düşük arıza skoru ÷ en yüksek sağlam skor · 1'in üstü: iki sınıf arasında boşluk var</span></figcaption>
+          <div id="ch-margin"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><b>Eşik yeni koşula taşınmıyor</b><span>görülmemiş koşulda yakalama ve yanlış alarm oranları</span></figcaption>
+          <div id="ch-thr"></div>
+        </figure>
+      </div>
+
+      <div class="cols-2 charts">
+        <figure class="card">
+          <figcaption><b>Gürültü altında</b><span>kayıtlara beyaz gürültü eklenerek tekrarlandı</span></figcaption>
+          <div id="ch-noise"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><b>İlk veri seti: DCASE 2020 fan</b><span>fabrika gürültüsü altında endüstriyel fan, 4 makine</span></figcaption>
+          <div id="ch-fan"></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Değerlendirme -->
+  <section id="degerlendirme" class="sec alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">4</span>
+        <div>
+          <h2>Değerlendirme</h2>
+          <p>Sonuçların ne anlama geldiği ve nerede durduğu.</p>
+        </div>
+      </div>
+      <div class="cols-2 eval">
+        <div>
+          <h3 class="h3">Gösterilenler</h3>
+          <ul class="list">
+            <li>Yalnızca sağlam rulman sesiyle eğitilen küçük bir CNN autoencoder, dört arıza türünü
+              <b>hiç görmediği hız ve yüklerde</b> sağlam kayıtlardan hatasız sıraladı (AUC 1,000; 9 koşul × 3 tohum).</li>
+            <li>Isolation Forest 0,881'de kaldı; özellikle 800 rpm'de koşul farkını arızadan ayıramadı.
+              Fark +0,119, %95 güven aralığı [0,114; 0,124].</li>
+            <li>Ayrım tek bir frekans bandına bağlı değil ve normal ile dış bilezik kayıtlarının
+              <b>aynı gün</b> alındığı alt kümede de korunuyor; sonuç yalnızca kayıt oturumu farkıyla açıklanamıyor.</li>
+            <li>Beyaz gürültü (+20 ve +10 dB) sıralamayı bozmadı.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="h3">Sınırlar</h3>
+          <ul class="list">
+            <li><b>Eşik koşula bağlı.</b> Eğitim koşullarından alınan eşik yeni koşulda sağlam kayıtların tamamını
+              alarm saydı. Yeni koşulun ilk 10 dakikasıyla yeniden ayarlanınca yakalama %100, yanlış alarm ortalama %25.</li>
+            <li>Sağlam ve arızalı rulmanlar farklı günlerde kaydedildi; tek test düzeneği, tek rulman tipi.</li>
+            <li>Kayıtlarda fabrika gürültüsü yok. Fabrika ortamındaki DCASE fan verisinde aynı yöntem
+              AUC 0,638'de kaldı.</li>
+            <li>AUC 1,000, gerçek bir fabrikada kusursuz tespit anlamına gelmez.</li>
+          </ul>
+        </div>
+      </div>
+      <blockquote class="conclusion">
+        Sesten arızayı ayırt etmek bu veride zor değil; asıl zorluk, “normal” ses çalışma koşuluna ve zamana
+        göre değişirken karar eşiğini güncel tutmak.
+      </blockquote>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <strong>Ömer Faruk Aşkın · Göktuğ Ercedoğan</strong><br>
+      BMT448 Derin Öğrenmeye Giriş · Ders sorumlusu: Fuat Türk · 2026
+    </div>
+    <div class="foot-src">
+      Veri: Guilin çok koşullu akustik rulman veri seti (Mendeley Data, CC BY 4.0) ve DCASE 2020 Görev 2.<br>
+      Kaynak kod: <span class="mono">github.com/askinomer/makine-ariza-tespit</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
