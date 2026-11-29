@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akustik Rulman Arıza Tespiti</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5.75" r="2.6"/><circle cx="16" cy="26.25" r="2.6"/><circle cx="5.75" cy="16" r="2.6"/><circle cx="26.25" cy="16" r="2.6"/><circle cx="8.75" cy="8.75" r="2.6"/><circle cx="23.25" cy="23.25" r="2.6"/><circle cx="8.75" cy="23.25" r="2.6"/><circle cx="23.25" cy="8.75" r="2.6"/></g></svg>
+      <span><strong>Akustik Rulman Arıza Tespiti</strong><small>Derin öğrenme tabanlı tespit ve sınıflandırma · V2</small></span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="teshis" class="on">Teşhis</button>
+      <button role="tab" data-tab="teknik">Teknik analiz</button>
+      <button role="tab" data-tab="sonuclar">Sonuçlar ve yöntem</button>
+    </nav>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main class="wrap">
+  <!-- ============ TEŞHİS ============ -->
+  <section id="tab-teshis" class="tab on">
+    <div class="analysis">
+      <aside class="picker">
+        <div class="pick-group">
+          <div class="pick-label">Örnek kayıtlar</div>
+          <ol class="ex-list" id="ex-list"></ol>
+          <p class="hint">Örnekler, model paketinin <b>test</b> kayıtlarından alınmıştır; model bu kayıtları eğitim,
+            doğrulama veya kalibrasyonda görmedi.</p>
+        </div>
+        <div class="pick-group">
+          <div class="pick-label">Kendi kaydınız</div>
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept=".wav,.flac,.ogg,audio/*">
+            <span class="drop-main">Ses dosyası seçin</span>
+            <span class="drop-sub">veya sürükleyin · WAV/FLAC/OGG · en çok 40 MB · ≥4 sn</span>
+          </label>
+          <ol class="ex-list" id="up-list"></ol>
+        </div>
+        <div class="pick-group">
+          <div class="pick-label">Gürültü deneyi</div>
+          <div class="seg" id="snr-seg">
+            <button type="button" data-snr="" class="on">Temiz</button>
+            <button type="button" data-snr="20">+20 dB SNR</button>
+            <button type="button" data-snr="10">+10 dB SNR</button>
+          </div>
+          <p class="hint">Kayda deterministik beyaz gürültü eklenir; sonuç temiz kayıtla yan yana gösterilir.</p>
+        </div>
+        <div class="pick-group cond-note">
+          <div class="pick-label">Çalışma koşulu</div>
+          <p class="hint">Model hız/yük bilgisini <b>girdi olarak kullanmaz</b> ve koşula özgü bir kalibrasyonu yoktur.
+            Örneklerde gösterilen rpm/yük, veri setinin kayıt bilgisidir; otomatik tespit edilmez.</p>
+        </div>
+      </aside>
+
+      <div class="result" id="result">
+        <div class="rec-head">
+          <div>
+            <div class="rec-kind" id="rec-kind">&nbsp;</div>
+            <h2 id="rec-title">Bir kayıt seçin</h2>
+            <div class="rec-meta" id="rec-meta">&nbsp;</div>
+          </div>
+          <div class="busy" id="busy" hidden><span></span>Analiz ediliyor</div>
+        </div>
+        <div class="player">
+          <button type="button" class="play" id="play" aria-label="Oynat">
+            <svg viewBox="0 0 20 20" class="i-play"><path d="M6 4.2v11.6L15.5 10z"/></svg>
+            <svg viewBox="0 0 20 20" class="i-pause"><path d="M5.5 4h3v12h-3zM11.5 4h3v12h-3z"/></svg>
+          </button>
+          <div class="wave-box"><canvas id="wave"></canvas></div>
+          <div class="time" id="time">0:00 / 0:00</div>
+          <audio id="audio" preload="auto"></audio>
+        </div>
+
+        <div class="verdict-card" id="verdict">
+          <div class="v-left">
+            <div class="v-kicker">Karar</div>
+            <div class="v-label" id="v-label">—</div>
+            <div class="v-reason" id="v-reason"></div>
+          </div>
+          <div class="v-truth" id="v-truth"></div>
+        </div>
+
+        <div class="cols">
+          <div class="box">
+            <h3>Sınıf skorları <span class="muted">(sıcaklık ölçekli olasılık)</span></h3>
+            <div id="probs"></div>
+            <p class="fine">Bu değerler modelin bu kayıt için verdiği kalibre edilmiş skorlardır; modelin genel doğruluk
+              oranı değildir. Bağımsız testteki başarı “Sonuçlar ve yöntem” sekmesindedir.</p>
+          </div>
+          <div class="box">
+            <h3>Karar kontrolleri</h3>
+            <table class="checks" id="checks"></table>
+          </div>
+        </div>
+        <div class="box" id="noise-box" hidden>
+          <h3>Temiz ve gürültülü kayıt</h3>
+          <table class="tbl" id="noise-table"></table>
+        </div>
+        <div class="notes" id="notes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEKNİK ============ -->
+  <section id="tab-teknik" class="tab">
+    <div class="box">
+      <div class="panel-head">
+        <h3>Sınıflandırıcı girdisi: log mel spektrogram <span class="muted" id="clf-dims"></span></h3>
+        <div class="seg small" id="cam-seg">
+          <button type="button" data-cam="0" class="on">Spektrogram</button>
+          <button type="button" data-cam="1">Grad-CAM</button>
+        </div>
+      </div>
+      <p class="fine">Grad-CAM, modelin seçilen sınıf kararını en çok etkileyen zaman–frekans bölgelerini gösterir; açıklama
+        amaçlıdır, arızanın fiziksel yerinin kanıtı değildir.</p>
+      <div class="plot" id="clf-plot"><canvas></canvas></div>
+      <h4>Pencere bazında tahminler <span class="muted" id="win-dims"></span></h4>
+      <div class="plot short" id="win-plot"><canvas></canvas></div>
+      <div class="legend" id="win-legend"></div>
+    </div>
+    <div class="box">
+      <div class="panel-head">
+        <h3>Autoencoder (anomali göstergesi) <span class="muted" id="ae-dims"></span></h3>
+        <div class="seg small" id="ae-seg">
+          <button type="button" data-v="in" class="on">Girdi</button>
+          <button type="button" data-v="rec">Yeniden oluşturma</button>
+          <button type="button" data-v="err">Hata haritası</button>
+        </div>
+      </div>
+      <p class="fine">Yalnızca sağlıklı rulman sesiyle eğitildi; kaydın skoru pencere hatalarının ortalamasıdır. Yüksek hata
+        arıza türü belirtmez.</p>
+      <div class="plot" id="ae-plot"><canvas></canvas></div>
+      <div class="plot short" id="aew-plot"><canvas></canvas></div>
+    </div>
+    <div class="cols">
+      <div class="box"><h3>İkili anomali modelleri</h3><table class="tbl" id="anom-table"></table></div>
+      <div class="box"><h3>Model ve kalibrasyon bilgisi</h3><table class="kv" id="meta-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ SONUÇLAR ============ -->
+  <section id="tab-sonuclar" class="tab">
+    <div id="res-root"><p class="muted">Yükleniyor…</p></div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">BMT448 · Ömer Faruk Aşkın · Göktuğ Ercedoğan · Veri: Guilin çok koşullu akustik rulman veri seti,
+  University of Ottawa UORED-VAFCLS, FSTF rulman ses veri setleri (Mendeley Data, CC BY 4.0)</div></footer>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

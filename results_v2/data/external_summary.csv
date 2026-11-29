@@ -1,0 +1,16 @@
+dataset,label,fault_state,clips,recordings
+fstf,ball,faulty,12,6
+fstf,combined_ibo,faulty,9,6
+fstf,inner,faulty,12,6
+fstf,looseness,faulty,6,6
+fstf,normal,healthy,6,6
+fstf,outer,faulty,6,3
+ottawa,ball,developing,5,5
+ottawa,ball,faulty,5,5
+ottawa,cage,developing,5,5
+ottawa,cage,faulty,5,5
+ottawa,inner,developing,5,5
+ottawa,inner,faulty,5,5
+ottawa,normal,healthy,20,20
+ottawa,outer,developing,5,5
+ottawa,outer,faulty,5,5

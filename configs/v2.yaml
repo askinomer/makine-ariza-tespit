@@ -1,0 +1,50 @@
+# V2 — akustik rulman arıza tespit ve sınıflandırma: dondurulmuş protokol kaydı.
+# Kod sabitleri (src/v2/*.py) bu dosyayla tutarlıdır; tests/test_v2.py::test_config_matches_code bunu sınar.
+# Değiştirmeniz gerekirse hem bu dosyayı hem kodu güncelleyin ve yeniden çalıştırın (test sonuçlarına bakarak değiştirmeyin).
+
+data:
+  guilin:
+    source: "Mendeley Data — j99rf8rsrz, g2kzkwnkgw, w9d6g35kcy, jvv7p4wfgv, bbvhrygxjz (sürüm 1, CC BY 4.0)"
+    channel: 1                 # B&K 4966, Pa
+    sample_rate: 32768
+    clip_seconds: 10
+    full_scale_pa: 1.0         # 16 bit tam ölçek = 1 Pa; genlik normalizasyonu YOK
+    classes: [normal, outer, inner, cage, compound]
+    group_unit: recording      # (sınıf, rpm, yük) = 50 dk kesintisiz kayıt; parçaları farklı bölümlere giremez
+  external:
+    ottawa: {dataset: y2px5tg92h, version: 2, channel_column: 1, sample_rate: 42000}
+    fstf: {dataset: n9y9c7xrz3, version: 1, sample_rate: 44100}
+  ood:
+    dev: "say sesleri Albert/Daniel/Anna/Alice/Bells/Cellos, saf ton, beyaz gürültü, DCASE fan id_02"
+    test: "say sesleri Fred/Ellen/Carmit/Amira/Good News/Bad News, akor, tarama, pembe gürültü, darbe, DCASE fan id_06"
+  industrial_noise: {train_augmentation: "DCASE fan id_00", test: "DCASE fan id_04"}
+
+protocols:
+  p1: {folds: 3, per_class_recordings: {train: 6, val: 1, cal: 1, test: 1}, class_shift: {normal: 0, outer: 4, inner: 8, cage: 3, compound: 7}}
+  loco: {folds: 9, val_condition: "(k+4) mod 9", cal_condition: "(k+8) mod 9"}
+
+features:
+  classifier: {n_fft: 2048, window: hann, hop_length: 1024, n_mels: 128, frames: 128, window_hop: 64, fmax: 16384, top_db: 80}
+  autoencoder: {n_fft: 2048, window: hann, hop_length: 1024, n_mels: 64, frames: 64, window_hop: 64, fmax: 16384, top_db: 80}
+  scaler: "mel bandı başına ortalama/sd, yalnızca eğitim bölümünün temiz kliplerinden"
+
+training:
+  classifier: {optimizer: AdamW, lr: 0.001, weight_decay: 0.0001, batch_size: 64, max_epochs: 80, patience: 10,
+               scheduler: "ReduceLROnPlateau(doğrulama makro F1, 0.5, 4)", selection: "doğrulama makro F1 (kayıt düzeyi)",
+               class_weights: "yok (bölümler dengeli)"}
+  resnet18: {weights: IMAGENET1K_V1, head_epochs: 5, head_lr: 0.001, finetune_lr: 0.0001, input: "1 kanal → 3 kanala kopya"}
+  autoencoder: {optimizer: Adam, lr: 0.001, batch_size: 64, max_epochs: 80, patience: 7, train_on: "yalnızca sağlıklı eğitim klipleri"}
+  iforest: {n_estimators: 200, features: "64 mel bandının zaman ortalaması + sd"}
+  seeds: [42, 43, 44]
+  augmentation: {white_noise: {p: 0.5, snr_db: [5, 30]}, industrial_noise: {p: 0.3, snr_db: [0, 20]},
+                 gain: {p: 0.5, db: 6}, specaugment: {p: 0.5, freq_mask: 10, time_mask: 12},
+                 time_shift: "her epoch rastgele pencere başlangıcı", not_used: "pitch shift, time stretch"}
+
+evaluation:
+  test_variants: [temiz, beyaz_20dB, beyaz_10dB, beyaz_0dB, fan_10dB, fan_0dB, kazanc_-12dB, kazanc_-6dB, kazanc_+6dB, kazanc_+12dB]
+  noise_seed: 1234
+  aggregation_selection: "doğrulama makro F1 (logit / olasılık ortalaması)"
+  calibration: "sıcaklık ölçekleme, kalibrasyon bölümü"
+  anomaly_threshold: "kalibrasyon sağlıklı kliplerinin 95. persentili"
+  loco_adaptation: "test koşulunun 1. dosyası (ilk 10 dk) sağlıklı → eşik; testten çıkarılır"
+  bootstrap: {unit: recording, stratified_by: class, n: 1000}

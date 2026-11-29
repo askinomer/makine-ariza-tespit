@@ -60,11 +60,25 @@ def list_remote(label: str) -> list[dict]:
              "sha256": f["content_details"]["sha256_hash"], "size": f["size"]} for f in files]
 
 
-def download(entry: dict, dest: Path, tries: int = 4) -> Path:
+def fresh_url(entry: dict) -> None:
+    """İmzalı indirme adresleri zamanla geçersizleşir: yeniden denemede listeden tazele."""
+    try:
+        label = parse_name(entry["name"])["label"]
+        for e in list_remote(label):
+            if e["name"] == entry["name"]:
+                entry["url"] = e["url"]
+                return
+    except Exception as ex:  # tazeleme başarısızsa eski adresle denenir
+        print(f"  {entry['name']}: adres tazelenemedi ({ex})", flush=True)
+
+
+def download(entry: dict, dest: Path, tries: int = 6) -> Path:
     for attempt in range(1, tries + 1):
+        if attempt > 1:
+            fresh_url(entry)
         try:
             h = hashlib.sha256()
-            with urllib.request.urlopen(urllib.request.Request(entry["url"], headers=HEADERS), timeout=120) as r, open(dest, "wb") as f:
+            with urllib.request.urlopen(urllib.request.Request(entry["url"], headers=HEADERS), timeout=60) as r, open(dest, "wb") as f:
                 while chunk := r.read(1 << 22):
                     f.write(chunk)
                     h.update(chunk)
