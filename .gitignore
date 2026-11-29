@@ -23,3 +23,11 @@ venv/
 
 # Çalıştırma günlükleri
 logs/
+
+# V2: ham/işlenmiş veri, model ağırlıkları ve büyük tahmin dosyaları Git'e girmez
+data/v2/
+checkpoints_v2/
+results_v2/runs/**/preds.npz
+results_v2/runs/smoke/
+results_v2/tables/*.csv.gz
+.venv/

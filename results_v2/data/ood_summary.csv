@@ -1,0 +1,11 @@
+ood_split,kind,clips
+dev,beyaz gürültü,8
+dev,konuşma/ses,16
+dev,müzik benzeri,8
+dev,saf ton,8
+test,akor,8
+test,darbe dizisi,8
+test,frekans taraması,8
+test,konuşma/ses,16
+test,müzik benzeri,8
+test,pembe gürültü,8
