@@ -1,0 +1,32 @@
+{
+ "n_clips": 13500,
+ "per_label": {
+  "cage": 2700,
+  "compound": 2700,
+  "inner": 2700,
+  "normal": 2700,
+  "outer": 2700
+ },
+ "per_recording_min": 300,
+ "per_recording_max": 300,
+ "n_recordings": 45,
+ "sample_rates": [
+  32768
+ ],
+ "clipped_clips": 1,
+ "silent_clips_rms_below_1e-4Pa": 0,
+ "missing_recordings": [],
+ "duplicate_content_clips": 0,
+ "duplicate_groups_cross_recording": 0,
+ "rms_store_vs_converter_max_abs_pa": 3.607650632994619e-05,
+ "missing_metadata": {
+  "bearing_id": "Veri seti rulman kimliği/sayısı vermiyor; boş bırakıldı.",
+  "session_id": "Yalnızca kayıt günü biliniyor (mikrofon yerleşimi, montaj bilgisi yok)."
+ },
+ "leakage_errors": [],
+ "recording_continuity": {
+  "max_gap_between_parts_s": 56196.0,
+  "min_gap_between_parts_s": -35074.0,
+  "recordings_spanning_two_days": 2
+ }
+}
