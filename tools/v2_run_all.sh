@@ -37,11 +37,14 @@ print("--aug" if sc["cnn_aug"] > sc["cnn"] else "")
 EOF
 )
 echo "LOCO için CNN varyantı: ${CNN_VARIANT:-temiz}"
+LOCO_SEEDS=${LOCO_SEEDS:-42}
 for f in 0 1 2 3 4 5 6 7 8; do
-  for s in $SEEDS; do run loco $f cnn $s $CNN_VARIANT; done
+  for s in $LOCO_SEEDS; do run loco $f cnn $s $CNN_VARIANT; done
   run loco $f ae 42; run loco $f iforest 42
 done
 for f in 0 1 2 3 4 5 6 7 8; do run loco $f resnet18 42; done
+# ek tohumlar (zaman kalırsa): LOCO_EXTRA="43 44"
+for s in ${LOCO_EXTRA:-}; do for f in 0 1 2 3 4 5 6 7 8; do run loco $f cnn $s $CNN_VARIANT; done; done
 
 # 3) Değerlendirme, kalibrasyon/paket, grafikler
 $PY -W ignore scripts/v2_evaluate.py
