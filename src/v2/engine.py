@@ -233,6 +233,9 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
         lr = cfg.finetune_lr if cfg.model == "resnet18" else cfg.lr
         return torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=cfg.weight_decay)
 
+    # karma hassasiyet yalnızca CUDA'da (GradScaler ile); MPS'te ölçülen kazanç sınırlı ve fp16 ölçekleme güvencesi yok
+    amp = device.type == "cuda"
+    gscaler = torch.amp.GradScaler("cuda", enabled=amp)
     stage = "head" if cfg.model == "resnet18" else "full"
     opt = make_opt(stage)
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", factor=0.5, patience=4)
@@ -273,11 +276,13 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
             yy = torch.cat(ys)
             if cfg.aug.enabled and cfg.aug.p_specaug > 0:
                 x = spec_augment(x, cfg.aug, g)
-            out = model(x)
-            loss = crit(out, yy)
+            with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
+                out = model(x)
+                loss = crit(out.float(), yy)
             opt.zero_grad(set_to_none=True)
-            loss.backward()
-            opt.step()
+            gscaler.scale(loss).backward()
+            gscaler.step(opt)
+            gscaler.update()
             tl += float(loss) * len(yy)
             tc += int((out.argmax(1) == yy).sum())
             tn += len(yy)
@@ -303,7 +308,7 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
             break
     model.load_state_dict(best[1])
     model.eval()
-    info = {"best_epoch": best[2], "best_val_macro_f1": best[0], "epochs_run": len(hist),
+    info = {"best_epoch": best[2], "best_val_macro_f1": best[0], "epochs_run": len(hist), "mixed_precision": amp,
             "params": count_params(model), "train_sec": time.time() - t0}
     return model, scaler, hist, info
 
