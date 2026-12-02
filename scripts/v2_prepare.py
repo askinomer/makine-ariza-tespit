@@ -173,10 +173,27 @@ OOD_VOICES = {"dev": ["Albert", "Daniel", "Anna", "Alice", "Bells", "Cellos"],
               "test": ["Fred", "Ellen", "Carmit", "Amira", "Good News", "Bad News"]}
 
 
+# macOS 'say' yoksa (Linux/Colab) espeak-ng; geliştirme ve test ses kümeleri yine ayrık
+ESPEAK_VOICES = {"dev": ["en", "en-gb", "de", "it"], "test": ["en-us", "tr", "es", "nl"]}
+
+
+def tts_backend() -> str | None:
+    import shutil as _sh
+    return "say" if _sh.which("say") else ("espeak-ng" if _sh.which("espeak-ng") else None)
+
+
 def _say(text: str, voice: str) -> np.ndarray | None:
+    be = tts_backend()
     with tempfile.TemporaryDirectory() as td:
-        out = Path(td) / "s.aiff"
-        r = subprocess.run(["say", "-v", voice, "-o", str(out), text], capture_output=True)
+        if be == "say":
+            out = Path(td) / "s.aiff"
+            cmd = ["say", "-v", voice, "-o", str(out), text]
+        elif be == "espeak-ng":
+            out = Path(td) / "s.wav"
+            cmd = ["espeak-ng", "-v", voice, "-w", str(out), text]
+        else:
+            return None
+        r = subprocess.run(cmd, capture_output=True)
         if r.returncode != 0 or not out.exists():
             return None
         x, sr = sf.read(out, dtype="float32", always_2d=True)
@@ -215,12 +232,16 @@ def prep_ood():
         n = D.CLIP_SAMPLES
         t = np.arange(n) / D.SR
         # konuşma ve müzik benzeri sentezler (macOS 'say'); dev ve test farklı ses ve cümleler
-        for v in OOD_VOICES[part]:
+        be = tts_backend()
+        if be is None:
+            print("UYARI: konuşma sentezi yok (say / espeak-ng) — OOD konuşma örnekleri atlandı")
+        voices = OOD_VOICES[part] if be == "say" else ESPEAK_VOICES[part]
+        for v in (voices if be else []):
             for s in OOD_SENT[part]:
                 x = _say(" ".join([s] * 3), v)
                 if x is not None:
                     add("konuşma/ses" if v not in ("Bells", "Cellos", "Good News", "Bad News") else "müzik benzeri",
-                        _level(_fit10(x, rng), levels[k]), f"say:{v}")
+                        _level(_fit10(x, rng), levels[k]), f"{be}:{v}")
         if part == "dev":
             for i in range(8):   # saf tonlar ve beyaz gürültü
                 add("saf ton", _level(np.sin(2 * np.pi * rng.uniform(80, 6000) * t), levels[k]), "sentez")
