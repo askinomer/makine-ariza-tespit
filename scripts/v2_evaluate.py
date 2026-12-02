@@ -326,7 +326,7 @@ def main():
     lc = R[R.protocol == "loco"].copy()
     if len(lc):
         lc["cond"] = lc.fold.map(lambda k: cond_key(*CONDS[k]))
-        lc.groupby(["model", "cond"])[["accuracy", "macro_f1", "fault_recall", "false_alarm_rate", "adapt_far"]] \
+        lc.groupby(["model", "cond"])[[c for c in ("accuracy", "macro_f1", "fault_recall", "false_alarm_rate", "adapt_far") if c in lc]] \
             .mean().reset_index().to_csv(tab / "loco_by_condition.csv", index=False)
 
     # dış veri
@@ -388,8 +388,8 @@ def main():
     A_ = pd.DataFrame(arows)
     if len(A_):
         A_.to_csv(tab / "anomaly_runs.csv", index=False)
-        A_.groupby(["protocol", "model", "variant"])[["fault_recall", "false_alarm_rate", "auc", "pauc", "adapt_fault_recall",
-                                                      "adapt_far"]].agg(["mean", "std"]).to_csv(tab / "anomaly_summary.csv")
+        cols = [c for c in ("fault_recall", "false_alarm_rate", "auc", "pauc", "adapt_fault_recall", "adapt_far") if c in A_]
+        A_.groupby(["protocol", "model", "variant"])[cols].agg(["mean", "std"]).to_csv(tab / "anomaly_summary.csv")
     if anom_ext:
         pd.DataFrame(anom_ext).to_csv(tab / "anomaly_external_runs.csv", index=False)
     if anom_scores:
@@ -452,7 +452,7 @@ def main():
         d["rms_only"] = {"accuracy": float(rb.accuracy.mean()), "macro_f1": float(rb.macro_f1.mean()),
                          "binary_auc": float(rb.binary_auc_rms.mean())}
         if p == "loco" and len(lc):
-            d["by_condition"] = lc.groupby(["model", "cond"])[["macro_f1", "false_alarm_rate", "adapt_far"]].mean() \
+            d["by_condition"] = lc.groupby(["model", "cond"])[[c for c in ("macro_f1", "false_alarm_rate", "adapt_far") if c in lc]].mean() \
                 .reset_index().to_dict("records")
         summary["protocols"][p] = d
     if len(X):
