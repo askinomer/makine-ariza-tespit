@@ -148,6 +148,47 @@ def macro_f1(y: np.ndarray, p: np.ndarray, k: int = len(CLASSES)) -> float:
     return float(np.mean(f1s))
 
 
+@torch.no_grad()
+def logmel_cache(store_get, idx: np.ndarray, lm: F.LogMel, device, bs: int = 64) -> torch.Tensor:
+    """Temiz log mel'leri bir kez hesaplayıp cihazda float16 tutar (satır sırası = idx sırası).
+    Artırmasız eğitimde her epoch diskten dalga okumayı önler; değerler aynı LogMel ile hesaplanır."""
+    order = np.argsort(idx)
+    out = None
+    for i in range(0, len(idx), bs):
+        sel = order[i:i + bs]
+        L = lm(torch.from_numpy(store_get(idx[sel])).to(device)).half()
+        if out is None:
+            out = torch.empty((len(idx), *L.shape[1:]), dtype=torch.float16, device=device)
+        out[torch.as_tensor(sel, device=device)] = L
+    return out
+
+
+def scaler_from_cache(cache: torch.Tensor, chunk: int = 256) -> F.BandScaler:
+    s1 = s2 = None
+    n = 0
+    for i in range(0, len(cache), chunk):
+        L = cache[i:i + chunk].float().cpu().double()
+        a, b = L.sum(dim=(0, 2)), (L ** 2).sum(dim=(0, 2))
+        s1 = a if s1 is None else s1 + a
+        s2 = b if s2 is None else s2 + b
+        n += L.shape[0] * L.shape[2]
+    mean = (s1 / n).numpy()
+    std = np.sqrt(np.maximum((s2 / n).numpy() - mean ** 2, 0)) + 1e-6
+    return F.BandScaler(mean.astype(np.float32), std.astype(np.float32))
+
+
+@torch.no_grad()
+def clf_logits_from_cache(model, scaler, cache: torch.Tensor, fc: dict, bs: int = 32) -> np.ndarray:
+    model.eval()
+    out = []
+    for i in range(0, len(cache), bs):
+        Z = scaler.apply(cache[i:i + bs].float())
+        W, _ = F.windows(Z, fc["frames"], fc["window_hop"])
+        B, nw = W.shape[:2]
+        out.append(model(W.reshape(B * nw, 1, *W.shape[2:])).reshape(B, nw, -1).float().cpu().numpy())
+    return np.concatenate(out)
+
+
 def fit_scaler(store_get, idx: np.ndarray, lm: F.LogMel, device, bs: int = 64) -> F.BandScaler:
     """Bant başına ortalama/sd; temiz eğitim kayıtlarının tüm zaman adımlarından (float64 toplamlar)."""
     s1 = s2 = None
@@ -218,8 +259,13 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
     g.manual_seed(seed)
     lm = F.LogMel(fc).to(device)
     t0 = time.time()
-    scaler = fit_scaler(store_get, np.sort(train_idx), lm, device)
-    log(f"  ölçekleyici: {len(train_idx)} eğitim klibi · {time.time() - t0:.0f} s")
+    cache_tr = logmel_cache(store_get, train_idx, lm, device)     # temiz; ölçekleyici ve artırmasız eğitim için
+    cache_va = logmel_cache(store_get, val_idx, lm, device)
+    scaler = scaler_from_cache(cache_tr)
+    if cfg.aug.enabled:
+        del cache_tr                                                # artırma dalga biçiminde yapılır
+        cache_tr = None
+    log(f"  log mel önbelleği + ölçekleyici: {len(train_idx)} eğitim, {len(val_idx)} doğrulama klibi · {time.time() - t0:.0f} s")
     model = build_classifier(cfg.model).to(device)
     fan = torch.from_numpy(fan_train).to(device) if (fan_train is not None and cfg.aug.enabled) else None
 
@@ -244,7 +290,6 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
     best = (-1.0, None, -1)
     hist = []
     bad = 0
-    vget = lambda idx: store_get(val_idx[idx])  # noqa: E731
     for ep in range(1, cfg.max_epochs + 1):
         if cfg.model == "resnet18" and stage == "head" and ep > cfg.head_epochs:
             stage = "full"
@@ -260,10 +305,13 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
         te = time.time()
         for i in range(0, len(perm), cfg.batch_size):
             b = perm[i:i + cfg.batch_size]
-            y = torch.from_numpy(store_get(train_idx[b])).to(device)
-            if cfg.aug.enabled:
-                y = augment_wave(y, cfg.aug, g, fan)
-            L = scaler.apply(lm(y))                               # (B,M,T)
+            if cache_tr is not None:
+                L = scaler.apply(cache_tr[torch.as_tensor(b, device=device)].float())
+            else:
+                y = torch.from_numpy(store_get(train_idx[b])).to(device)
+                if cfg.aug.enabled:
+                    y = augment_wave(y, cfg.aug, g, fan)
+                L = scaler.apply(lm(y))                           # (B,M,T)
             T = L.shape[-1]
             xs, ys = [], []
             lab = torch.as_tensor(train_y[b], device=device)
@@ -287,7 +335,7 @@ def train_classifier(cfg: ClfConfig, store_get, train_idx, train_y, val_idx, val
             tc += int((out.argmax(1) == yy).sum())
             tn += len(yy)
         # doğrulama: kayıt düzeyi (pencere logitlerinin ortalaması)
-        pv = predict_clf(model, lm, scaler, fc, vget, len(val_idx), device)
+        pv = {"logits": clf_logits_from_cache(model, scaler, cache_va, fc)}
         vlog = pv["logits"].mean(1)
         vpred = vlog.argmax(1)
         vloss = float(nn.functional.cross_entropy(torch.from_numpy(pv["logits"].reshape(-1, 5)),
@@ -344,13 +392,16 @@ def predict_ae(ae, lm, scaler, fc, get_wave, n, device, bs=32, variant=None, key
 def train_ae(store_get, train_idx, val_idx, fc, seed, device, log=print, max_epochs=80, patience=7, bs=64, lr=1e-3):
     set_seed(seed)
     lm = F.LogMel(fc).to(device)
-    scaler = fit_scaler(store_get, np.sort(train_idx), lm, device)
+    cache_tr = logmel_cache(store_get, train_idx, lm, device)
+    cache_va = logmel_cache(store_get, val_idx, lm, device)
+    scaler = scaler_from_cache(cache_tr)
+    pos = {int(r): i for i, r in enumerate(train_idx)}
     ae = ConvAutoencoder(fc["n_mels"], fc["frames"], 128).to(device)
     opt = torch.optim.Adam(ae.parameters(), lr=lr)
     rng = np.random.default_rng(seed)
 
     def wins(idx):
-        L = scaler.apply(lm(torch.from_numpy(store_get(idx)).to(device)))
+        L = scaler.apply(cache_tr[torch.as_tensor([pos[int(r)] for r in idx], device=device)].float())
         W, _ = F.windows(L, fc["frames"], fc["window_hop"])
         return W.reshape(-1, 1, *W.shape[2:])
 
@@ -370,7 +421,14 @@ def train_ae(store_get, train_idx, val_idx, fc, seed, device, log=print, max_epo
                 opt.step()
                 tl += float(loss) * len(xb)
                 tn += len(xb)
-        vl = float(predict_ae(ae, lm, scaler, fc, lambda k: store_get(val_idx[k]), len(val_idx), device).mean())
+        with torch.no_grad():
+            ae.eval()
+            ve = []
+            for i in range(0, len(cache_va), 32):
+                W, _ = F.windows(scaler.apply(cache_va[i:i + 32].float()), fc["frames"], fc["window_hop"])
+                x = W.reshape(-1, 1, *W.shape[2:])
+                ve.append(((ae(x) - x) ** 2).mean(dim=(1, 2, 3)).cpu().numpy())
+        vl = float(np.concatenate(ve).mean())
         hist.append({"epoch": ep, "train_loss": tl / tn, "val_loss": vl})
         if vl < best - 1e-6:
             best, state, bad = vl, {k: v.detach().cpu().clone() for k, v in ae.state_dict().items()}, 0
