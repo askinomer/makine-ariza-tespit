@@ -1,13 +1,13 @@
-# BMT448 Dönem Projesi: İlerleme Raporu (V2)
+# BMT448 Dönem Projesi: İlerleme Raporu
 
 **Proje:** Derin Öğrenme Tabanlı Akustik Rulman Arıza Tespit ve Sınıflandırma Sistemi
 **Ekip:** Ömer Faruk Aşkın, Göktuğ Ercedoğan
 **Tarih:** 3 Aralık 2026
-**Depo:** github.com/askinomer/makine-ariza-tespit (dal: `v2-fault-classification`)
+**Depo:** github.com/askinomer/makine-ariza-tespit
 
 ## 1. Amaç
 
-V1'de yalnızca "normal / arızalı" ayrımı yapılıyordu. V2'de hedefler şunlardır:
+Sistemin amacı rulman sesinden arızayı tespit etmek ve türünü belirlemektir. Hedefler şunlardır:
 
 - Arıza türünü de bulmak. Beş sınıf var: normal, dış bilezik, iç bilezik, kafes ve bileşik arıza.
 - Kararın güvenilir olması. Model emin değilse veya veri eğitim alanının dışındaysa "belirsiz / alan dışı" demeli.
@@ -23,8 +23,8 @@ V1'de yalnızca "normal / arızalı" ayrımı yapılıyordu. V2'de hedefler şun
 | Güvenilirlik | Sıcaklık ölçekleme ile kalibrasyon, alan dışı tespiti (Mahalanobis seçildi), güven eşiği ve pencere uyumuna dayalı "belirsiz" kararı. |
 | Dayanıklılık | Beyaz gürültü (20/10/0 dB), fan gürültüsü ve ±6/±12 dB kazanç testleri. |
 | Dış veri | Ottawa ve FSTF veri setleriyle dış test. |
-| Arayüz | V2 web arayüzü gerçek eğitilmiş modellerle çalışıyor. Skorlar uydurma değil. Grad-CAM ve AE hata haritası var. |
-| Belgeler | `docs/V2_REPORT.md` (ayrıntılı rapor), README, 43 birim testi (hepsi geçiyor). |
+| Arayüz | Web arayüzü gerçek eğitilmiş modellerle çalışıyor. Skorlar uydurma değil. Grad-CAM ve AE hata haritası var. |
+| Belgeler | Ayrıntılı proje raporu, README, 43 birim testi (hepsi geçiyor). |
 
 ## 3. Sonuçlar (Guilin içi, tohum 42, 15 test kaydı / 4.500 klip)
 
