@@ -104,6 +104,40 @@ Rulman demo modellerini (`checkpoints_guilin/`) yükleyen, yerelde çalışan te
 
 ---
 
+## V2 — akustik rulman arıza tespit ve sınıflandırma (dal: `v2-fault-classification`)
+
+Sağlıklı / dört arıza türü (dış bilezik, iç bilezik, kafes kırığı, birleşik) sınıflandırması ve güvenilir karar
+verilemediğinde **belirsiz** kararı. Ayrıntılı rapor: [`docs/V2_REPORT.md`](docs/V2_REPORT.md). Şartname: `configs/v2.yaml`
+(dondurulmuş protokol). V1 dosyaları ve arayüzü değiştirilmedi.
+
+**Sonuçlar (Guilin içi, kayıt bazlı 3 kat, tohum 42, 15 görülmemiş test kaydı):** makro F1 — özel CNN 0,686,
+CNN + artırma 0,804 [0,674; 0,940], ResNet18 0,818. İkili: autoencoder yanlış alarm %1 / yakalama %74. Yalnızca ses
+seviyesi ikili ayrımda AUC 0,92 verir (kayıt/oturum etkisi). Dış veride (Ottawa, FSTF) sınıflandırma şans düzeyinde;
+birleşik karar bu kayıtların %72–96'sına “belirsiz” der. **Koşul-dışı bırakma (LOCO) henüz çalıştırılmadı** (Colab GPU kotası).
+
+```bash
+# ortam
+python -m venv .venv && .venv/bin/pip install -r requirements.txt torchvision pypdf
+# veri (ham .bkc parça parça indirilir/dönüştürülür/silinir; dış veri ve DCASE fan)
+python tools/guilin_convert.py --out data/v2/guilin_wav
+python tools/v2_fetch_external.py && python scripts/download_data.py
+python scripts/v2_prepare.py all          # manifest, bütünlük raporu, kayıt bazlı bölünmeler (+sızıntı kontrolü), OOD
+# eğitim ve değerlendirme (CUDA > MPS > CPU; Colab: notebooks/v2_colab.ipynb)
+bash tools/v2_run_all.sh                   # tek koşu: python scripts/v2_train.py --protocol p1 --fold 0 --model cnn --aug
+python scripts/v2_evaluate.py              # results_v2/tables, summary.json, figures
+python scripts/v2_calibrate.py             # karar politikası, checkpoints_v2/bundle, app/examples/v2
+python -m pytest -q
+# arayüz (127.0.0.1:8000; doluysa sonraki boş port konsolda yazılır)
+python web_v2/server.py
+```
+
+Sonuçların kaynağı: `results_v2/runs/<protokol>/f<kat>/<model>/s<tohum>/` (meta, eğitim geçmişi, günlük; tahmin
+dosyaları `preds.npz` Git'e girmez), `results_v2/tables/*.csv`, `results_v2/summary.json`, `results_v2/decision.json`,
+`results_v2/data/` (bütünlük, kayıt zamanlaması, bölünme özeti, manifest ve bölünmelerin sıkıştırılmış kopyası).
+Model paketi (`checkpoints_v2/`) ve veri (`data/v2/`) Git'e girmez; yukarıdaki komutlarla yeniden üretilir.
+
+---
+
 ## 1. Hızlı başlangıç
 
 ```bash
@@ -196,6 +230,9 @@ src/            data.py, features.py, models.py, detectors.py, metrics.py, noise
 scripts/        hattın betikleri (yukarıdaki tablo)
 app/            app.py — Streamlit demosu; examples/guilin/ — rulman örnek klipleri
 web/            server.py + static/ — sunum arayüzü (python web/server.py)
+web_v2/         V2 arayüzü (python web_v2/server.py)
+src/v2/         V2: özellikler, veri/bölünme, modeller, eğitim, metrikler, karar
+results_v2/     V2 sonuçları; docs/V2_REPORT.md rapor
 tests/          pytest: bölünme/sızıntı, özellikler, model, ölçütler, gürültü, uçtan uca + demo
 tools/          mac_run.sh ve run_real.sh (tek komutla gerçek çalıştırma), collect_results.py (sonuç özeti JSON),
                 report_stats.py (tohum ortalamalı AUC ve eşleştirilmiş bootstrap farkı), make_figures.py (sunum grafikleri),
