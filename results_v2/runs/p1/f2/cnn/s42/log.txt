@@ -1,0 +1,16 @@
+p1/f2/cnn/s42 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  ölçekleyici: 9000 eğitim klibi · 38 s
+  ep  1 [full] kayıp 0.6704 doğ.kayıp 1.4361 doğ.acc 0.2947 doğ.F1 0.2427 · 44 s
+  ep  2 [full] kayıp 0.0478 doğ.kayıp 1.4940 doğ.acc 0.4693 doğ.F1 0.5027 · 46 s
+  ep  3 [full] kayıp 0.0295 doğ.kayıp 1.8891 doğ.acc 0.6000 doğ.F1 0.6000 · 42 s
+  ep  4 [full] kayıp 0.0060 doğ.kayıp 1.5074 doğ.acc 0.5220 doğ.F1 0.5266 · 45 s
+  ep  5 [full] kayıp 0.0043 doğ.kayıp 1.4137 doğ.acc 0.5373 doğ.F1 0.5355 · 50 s
+  ep  6 [full] kayıp 0.0557 doğ.kayıp 2.3574 doğ.acc 0.4800 doğ.F1 0.5139 · 44 s
+  ep  7 [full] kayıp 0.0071 doğ.kayıp 2.7269 doğ.acc 0.5993 doğ.F1 0.5997 · 47 s
+  ep  8 [full] kayıp 0.0036 doğ.kayıp 3.1190 doğ.acc 0.5993 doğ.F1 0.5997 · 50 s
+  ep  9 [full] kayıp 0.0021 doğ.kayıp 2.3995 doğ.acc 0.5993 doğ.F1 0.5993 · 48 s
+  ep 10 [full] kayıp 0.0016 doğ.kayıp 2.6869 doğ.acc 0.5993 doğ.F1 0.5997 · 49 s
+  ep 11 [full] kayıp 0.0014 doğ.kayıp 2.4816 doğ.acc 0.5993 doğ.F1 0.5997 · 51 s
+  ep 12 [full] kayıp 0.0014 doğ.kayıp 2.6368 doğ.acc 0.5993 doğ.F1 0.5993 · 50 s
+  ep 13 [full] kayıp 0.0012 doğ.kayıp 3.4112 doğ.acc 0.6000 doğ.F1 0.6000 · 50 s
+Bitti · 775 s → /content/repo/results_v2/runs/p1/f2/cnn/s42

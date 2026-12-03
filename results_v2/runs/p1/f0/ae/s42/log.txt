@@ -1,0 +1,31 @@
+p1/f0/ae/s42 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  AE ep  1 kayıp 0.5049 doğ.kayıp 0.8805
+  AE ep  2 kayıp 0.4073 doğ.kayıp 0.8352
+  AE ep  3 kayıp 0.3923 doğ.kayıp 0.7835
+  AE ep  4 kayıp 0.3859 doğ.kayıp 0.7504
+  AE ep  5 kayıp 0.3839 doğ.kayıp 0.7495
+  AE ep 10 kayıp 0.2804 doğ.kayıp 0.7422
+  AE ep 11 kayıp 0.2722 doğ.kayıp 0.7376
+  AE ep 12 kayıp 0.2672 doğ.kayıp 0.7346
+  AE ep 13 kayıp 0.2638 doğ.kayıp 0.7334
+  AE ep 14 kayıp 0.2580 doğ.kayıp 0.7224
+  AE ep 15 kayıp 0.2577 doğ.kayıp 0.7304
+  AE ep 17 kayıp 0.2538 doğ.kayıp 0.7079
+  AE ep 19 kayıp 0.2468 doğ.kayıp 0.7034
+  AE ep 20 kayıp 0.2461 doğ.kayıp 0.8299
+  AE ep 22 kayıp 0.2404 doğ.kayıp 0.6965
+  AE ep 23 kayıp 0.2393 doğ.kayıp 0.6940
+  AE ep 24 kayıp 0.2407 doğ.kayıp 0.6900
+  AE ep 25 kayıp 0.2382 doğ.kayıp 0.6909
+  AE ep 26 kayıp 0.2343 doğ.kayıp 0.6900
+  AE ep 29 kayıp 0.2305 doğ.kayıp 0.6860
+  AE ep 30 kayıp 0.2363 doğ.kayıp 1.3670
+  AE ep 33 kayıp 0.2266 doğ.kayıp 0.6845
+  AE ep 35 kayıp 0.2252 doğ.kayıp 0.7032
+  AE ep 36 kayıp 0.2246 doğ.kayıp 0.6815
+  AE ep 40 kayıp 0.2222 doğ.kayıp 0.7275
+  AE ep 43 kayıp 0.2199 doğ.kayıp 0.6776
+  AE ep 45 kayıp 0.2204 doğ.kayıp 0.6863
+  AE ep 47 kayıp 0.2184 doğ.kayıp 0.6734
+  AE ep 50 kayıp 0.2181 doğ.kayıp 0.6845
+Bitti · 164 s → /content/repo/results_v2/runs/p1/f0/ae/s42

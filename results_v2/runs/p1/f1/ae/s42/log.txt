@@ -1,0 +1,29 @@
+p1/f1/ae/s42 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  AE ep  1 kayıp 0.4049 doğ.kayıp 0.5283
+  AE ep  2 kayıp 0.3090 doğ.kayıp 0.5207
+  AE ep  3 kayıp 0.2883 doğ.kayıp 0.5076
+  AE ep  4 kayıp 0.2837 doğ.kayıp 0.4947
+  AE ep  5 kayıp 0.2837 doğ.kayıp 0.4855
+  AE ep 10 kayıp 0.2384 doğ.kayıp 0.4857
+  AE ep 12 kayıp 0.2125 doğ.kayıp 0.4837
+  AE ep 13 kayıp 0.2050 doğ.kayıp 0.4834
+  AE ep 14 kayıp 0.2006 doğ.kayıp 0.4831
+  AE ep 15 kayıp 0.1974 doğ.kayıp 0.4819
+  AE ep 16 kayıp 0.1949 doğ.kayıp 0.4807
+  AE ep 19 kayıp 0.1877 doğ.kayıp 0.4788
+  AE ep 20 kayıp 0.1868 doğ.kayıp 0.4854
+  AE ep 21 kayıp 0.1857 doğ.kayıp 0.4776
+  AE ep 22 kayıp 0.1833 doğ.kayıp 0.4749
+  AE ep 24 kayıp 0.1844 doğ.kayıp 0.4746
+  AE ep 25 kayıp 0.1770 doğ.kayıp 0.4754
+  AE ep 26 kayıp 0.1766 doğ.kayıp 0.4729
+  AE ep 27 kayıp 0.1753 doğ.kayıp 0.4725
+  AE ep 28 kayıp 0.1738 doğ.kayıp 0.4713
+  AE ep 29 kayıp 0.1730 doğ.kayıp 0.4697
+  AE ep 30 kayıp 0.1724 doğ.kayıp 0.4692
+  AE ep 31 kayıp 0.1713 doğ.kayıp 0.4675
+  AE ep 33 kayıp 0.1686 doğ.kayıp 0.4658
+  AE ep 34 kayıp 0.1683 doğ.kayıp 0.4635
+  AE ep 35 kayıp 0.1670 doğ.kayıp 0.4634
+  AE ep 40 kayıp 0.1637 doğ.kayıp 0.4638
+Bitti · 148 s → /content/repo/results_v2/runs/p1/f1/ae/s42

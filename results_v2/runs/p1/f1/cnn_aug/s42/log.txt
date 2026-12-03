@@ -1,0 +1,28 @@
+p1/f1/cnn_aug/s42 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  ölçekleyici: 9000 eğitim klibi · 43 s
+  ep  1 [full] kayıp 0.9755 doğ.kayıp 1.4531 doğ.acc 0.2013 doğ.F1 0.0855 · 60 s
+  ep  2 [full] kayıp 0.2484 doğ.kayıp 1.6510 doğ.acc 0.6000 doğ.F1 0.4811 · 55 s
+  ep  3 [full] kayıp 0.1044 doğ.kayıp 1.7639 doğ.acc 0.4033 doğ.F1 0.2435 · 59 s
+  ep  4 [full] kayıp 0.0600 doğ.kayıp 1.5273 doğ.acc 0.6733 doğ.F1 0.6116 · 61 s
+  ep  5 [full] kayıp 0.0395 doğ.kayıp 4.5222 doğ.acc 0.4000 doğ.F1 0.2333 · 60 s
+  ep  6 [full] kayıp 0.0256 doğ.kayıp 3.9379 doğ.acc 0.2840 doğ.F1 0.1568 · 61 s
+  ep  7 [full] kayıp 0.0242 doğ.kayıp 2.1068 doğ.acc 0.3540 doğ.F1 0.2842 · 60 s
+  ep  8 [full] kayıp 0.0253 doğ.kayıp 1.4344 doğ.acc 0.7300 doğ.F1 0.6611 · 57 s
+  ep  9 [full] kayıp 0.0176 doğ.kayıp 1.7358 doğ.acc 0.6693 doğ.F1 0.5871 · 57 s
+  ep 10 [full] kayıp 0.0166 doğ.kayıp 3.9716 doğ.acc 0.4007 doğ.F1 0.2302 · 66 s
+  ep 11 [full] kayıp 0.0212 doğ.kayıp 2.1850 doğ.acc 0.5800 doğ.F1 0.4928 · 62 s
+  ep 12 [full] kayıp 0.0105 doğ.kayıp 5.0040 doğ.acc 0.4000 doğ.F1 0.2581 · 66 s
+  ep 13 [full] kayıp 0.0141 doğ.kayıp 0.6496 doğ.acc 0.8087 doğ.F1 0.7533 · 61 s
+  ep 14 [full] kayıp 0.0296 doğ.kayıp 2.6193 doğ.acc 0.6000 doğ.F1 0.4659 · 61 s
+  ep 15 [full] kayıp 0.0086 doğ.kayıp 0.3598 doğ.acc 0.8767 doğ.F1 0.8654 · 61 s
+  ep 16 [full] kayıp 0.0063 doğ.kayıp 1.2171 doğ.acc 0.7053 doğ.F1 0.6309 · 61 s
+  ep 17 [full] kayıp 0.0055 doğ.kayıp 1.4366 doğ.acc 0.6113 doğ.F1 0.4919 · 61 s
+  ep 18 [full] kayıp 0.0065 doğ.kayıp 8.7856 doğ.acc 0.4000 doğ.F1 0.2778 · 61 s
+  ep 19 [full] kayıp 0.0132 doğ.kayıp 0.6954 doğ.acc 0.7133 doğ.F1 0.6603 · 61 s
+  ep 20 [full] kayıp 0.0113 doğ.kayıp 4.1726 doğ.acc 0.4000 doğ.F1 0.2333 · 61 s
+  ep 21 [full] kayıp 0.0034 doğ.kayıp 1.9980 doğ.acc 0.7313 doğ.F1 0.6626 · 60 s
+  ep 22 [full] kayıp 0.0048 doğ.kayıp 0.4897 doğ.acc 0.8253 doğ.F1 0.8027 · 61 s
+  ep 23 [full] kayıp 0.0029 doğ.kayıp 4.0059 doğ.acc 0.6000 doğ.F1 0.4667 · 60 s
+  ep 24 [full] kayıp 0.0028 doğ.kayıp 1.7630 doğ.acc 0.8000 doğ.F1 0.7333 · 61 s
+  ep 25 [full] kayıp 0.0037 doğ.kayıp 1.2060 doğ.acc 0.7273 doğ.F1 0.6582 · 61 s
+Bitti · 1677 s → /content/repo/results_v2/runs/p1/f1/cnn_aug/s42
