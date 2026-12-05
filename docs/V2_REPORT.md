@@ -5,8 +5,9 @@
 
 > Bu rapordaki bütün sayılar `results_v2/` altındaki kayıtlı sonuç dosyalarından alınmıştır
 > (`summary.json`, `decision.json`, `tables/*.csv`, `data/*.json`). V1 sonuçları (`docs/rapor.md`) V2 başarısı
-> olarak kullanılmamıştır. **Durum:** Guilin içi protokol (p1) tamamlandı. Koşul-dışı bırakma (LOCO) ve ek tohumlar,
-> Colab GPU kotası dolduğu için henüz çalıştırılmadı (Bölüm 9).
+> olarak kullanılmamıştır. **Durum:** Guilin içi protokol (p1, tohum 42) ve koşul-dışı bırakma (LOCO, 9 kat; artırmalı
+> CNN için tohum 42 ve 43, ResNet18/AE/IF için tohum 42) tamamlandı. Ek tohum 44 ve ResNet18 çoklu tohum
+> tamamlanmadı (Bölüm 9).
 
 ## 1. Amaç ve kapsam
 
@@ -139,6 +140,69 @@ başına deterministiktir ve eğitim gürültüsünden bağımsızdır (fan id_0
 0,105 düşürdü; ResNet18'de 0,133 → 0,185 yükseltti (kalibrasyon kaydı ile test kaydı arasındaki fark tek kayıtla
 temsil ediliyor). `figures/v2_reliability.png`.
 
+## 5b. Sonuçlar — koşul-dışı bırakma (LOCO)
+
+Her katta bir (rpm, yük) koşulu tüm sınıflarıyla teste ayrılır; 9 katın test kümeleri birleşince 13.500 klibin tamamı
+(45 kayıt) tam bir kez test edilir. Modeller test koşulunu hiç görmez. Aşağıdaki sayılar `tables/classifier_pooled_by_seed.csv`,
+`tables/classifier_runs.csv`, `tables/anomaly_runs.csv` ve `summary.json` dosyalarındandır.
+
+| Model | Tohum | Doğruluk | Makro F1 [%95 GA] | Arıza yakalama | Yanlış alarm | AUC (ikili) |
+|---|---|---|---|---|---|---|
+| Özel CNN + artırma | 42 | 0,998 | 0,998 [0,996; 1,000] | 1,000 | 0,000 | 1,000 |
+| Özel CNN + artırma | 43 | 0,972 | 0,972 [0,923; 0,999] | 1,000 | 0,003 | 1,000 |
+| Özel CNN + artırma | 2 tohum ort. | 0,985 | 0,985 (tohumlar arası sd 0,019) | 1,000 | 0,001 | 1,000 |
+| ResNet18 | 42 | 0,926 | 0,926 [0,854; 0,979] | 0,996 | 0,151 | 0,899 |
+
+*Tablo 5. LOCO, beş sınıflı sınıflandırma (havuzlanmış 9 kat). Güven aralığı kayıt düzeyinde bootstrap. ResNet18 ve
+artırmasız CNN için tek tohum vardır; artırmasız CNN LOCO'da çalıştırılmadı (CNN varyantı p1 doğrulamasına göre
+artırmalı seçildi).*
+
+**Katlar arası değişim.** Artırmalı CNN'de kat başına makro F1: tohum 42'de 0,988–1,000; tohum 43'te 0,703–1,000.
+Tohum 43'ün düşüğü tek koşuldan gelir: dış bilezik kliplerinin 300'ü (%11) iç bilezik, kafes kliplerinin 59'u iç bilezik
+olarak etiketlenmiştir (dış bilezik yakalama 0,888). ResNet18'in zayıflığı sağlıklı sınıfında toplanır (sağlıklı yakalama
+0,849; 354 sağlıklı klip kafes kırığına gider) ve iki koşula bağlıdır: 1200 rpm / 30 yük (doğruluk 0,627, yanlış alarm
+0,860) ve 1200 rpm / 0 yük (yanlış alarm 0,497). Bu iki koşul dışında ResNet18 0,81–1,00 doğruluktadır
+(`tables/loco_by_condition.csv`). Aynı kümelerde artırmalı CNN'in en düşük koşulu 800 rpm / 30 yüktür (makro F1 0,852).
+
+**İkili referanslar** (sağlıklı/arızalı; kalibrasyon sağlıklı p95 eşiği, kat ortalaması):
+
+| Model | Arıza yakalama | Yanlış alarm | AUC | Uyarlamalı yakalama | Uyarlamalı yanlış alarm |
+|---|---|---|---|---|---|
+| CNN autoencoder | 0,972 | 0,341 | 0,972 | 0,972 | 0,165 |
+| Isolation Forest | 0,687 | 0,269 | 0,790 | 0,663 | 0,067 |
+
+*Tablo 6. LOCO ikili tespit ve hedef koşul uyarlaması (`tables/anomaly_runs.csv`, tohum 42). Uyarlama: test koşulunun
+ilk 10 dakikalık sağlıklı kaydı (parça 1) eşik için kullanılır (p95) ve testten çıkarılır.*
+
+AE'de eşik belirleme kırılgandır: AUC yüksek (0,972) olduğu hâlde kalibrasyon eşiği 9 katın 3'ünde tüm sağlıklı klipleri
+arıza sayar (yanlış alarm 1,0), kalan 6 katta ise 0–0,07 yanlış alarm verir. Hedef koşul uyarlaması yanlış alarmı 0,341'den
+0,165'e indirir, fakat 9. katta hâlâ 0,879, 2. katta 0,354'tür; uyarlama güvenilir bir çözüm
+değildir. Isolation Forest'ta uyarlama yanlış alarmı 0,269 → 0,067 düşürür, arıza yakalama 0,687 → 0,663 olur, fakat
+IF'nin AUC'si (0,790) düşük kalır. Uyarlamalı sınıflandırıcı sonuçları (CNN+artırma yanlış alarm 0,035–0,057, ResNet18
+0,039) `tables/classifier_runs.csv` dosyasındadır.
+
+**Gürültü ve kazanç (LOCO, makro F1, kat ve tohum ortalaması):**
+
+| Test koşulu | CNN + artırma | ResNet18 |
+|---|---|---|
+| temiz | 0,982 | 0,912 |
+| beyaz gürültü 20 / 10 / 0 dB | 0,979 / 0,955 / 0,775 | 0,811 / 0,692 / 0,357 |
+| endüstriyel (fan) 10 / 0 dB | 0,954 / 0,903 | 0,841 / 0,585 |
+| kazanç −12 / −6 / +6 / +12 dB | 0,888 / 0,980 / 0,944 / 0,796 | 0,318 / 0,716 / 0,556 / 0,136 |
+
+*Tablo 7 (`tables/classifier_noise.csv`). ResNet18 eğitimde artırma görmediği için gürültü ve kazanca duyarsız değildir.*
+
+**Yorum ve uyarılar.**
+* LOCO sonucu (makro F1 0,93–1,00), p1'e (0,69–0,82) göre çok yüksektir. Sızıntı denetimi (`check_no_leakage`) LOCO
+  bölünmelerinde de 0 hata verir ve test koşulu eğitimde yoktur; bu fark sızıntıdan değil görevin farkından
+  kaynaklanır: LOCO'da test koşulundaki her sınıfın bir kaydı vardır ve eğitimde aynı sınıfların diğer 8 koşuldaki
+  kayıtları, aynı oturum/mikrofon düzeninde yer alır. Yeni bir rpm/yük birleşimi bu nedenle model için büyük ölçüde
+  *ara değerleme*dir. p1'de ise her sınıfın test kaydı farklı koşuldan seçilir ve koşul bilgisi sınıfı ele vermez.
+* Aynı nedenle LOCO başarısı bağımsız bir oturum, mikrofon veya makineye genellenme kanıtı değildir. Yalnızca RMS
+  seviyesiyle eğitilmiş basit bir model LOCO'da ikili AUC 0,979 verir (beş sınıfta makro F1 0,253); yani bu
+  veri setinde seviye/oturum farkı çok güçlü bir ipucudur ve Bölüm 5'teki uyarı LOCO için de geçerlidir.
+* Dış veri sonuçları (Bölüm 7) bu yüzden LOCO'dan çok daha düşüktür ve asıl genelleme göstergesi odur.
+
 ## 6. Alan dışı ses ve birleşik karar
 
 OOD skorları (kalibrasyon bölümünün %95'ini kabul eden eşik): doğrulama gömmelerine Mahalanobis uzaklığı en iyi
@@ -181,16 +245,18 @@ haritası, model/kalibrasyon bilgisi. Sonuçlar sekmesi kayıtlı sonuç dosyala
 
 ## 9. Tamamlanmayan işler
 
-* **LOCO (9 kat × CNN+artırma, ResNet18, AE, IF) henüz ölçülmedi.** İki Colab hesabında ücretsiz GPU kotası doldu;
-  başlayan ilk LOCO koşusu oturumla birlikte kayboldu. Çalıştırma: `STAGE=loco CNN_VARIANT=--aug bash tools/v2_run_all.sh`
-  (Colab not defterinde ayrı hücre).
-* **Ek tohumlar (43, 44)** ve ResNet18 için çoklu tohum çalıştırılmadı; Tablo 1–4 tek tohumdur, tohumlar arası sd yoktur.
-* LOCO hedef koşul uyarlaması (AE/IF/CNN eşiği) LOCO koşularına bağlıdır.
+* **Ek tohum 44** çalıştırılmadı/tamamlanmadı: Colab ücretsiz GPU kotası ve oturum süreleri nedeniyle. LOCO'da artırmalı CNN
+  için yalnızca tohum 42 ve 43 vardır; p1 ve ResNet18/AE/IF için tek tohum (42). Bu nedenle ResNet18, AE ve IF sonuçlarında
+  tohumlar arası sd yoktur.
+* ResNet18 için çoklu tohum çalıştırılmadı. Artırmasız CNN LOCO'da çalıştırılmadı (p1 doğrulamasına göre artırmalı seçildi).
+* LOCO uyarlama deneyi tamamlandı (Tablo 6) fakat tek tohumdur ve AE/IF için tek kayıttan (10 dk) eşik kestirir.
+* Model paketi (arayüz) hâlâ p1 kat 0 artırmalı CNN'dir; LOCO modelleriyle yeniden paketlenmedi.
 
 ## 10. Değerlendirme ve sınırlılıklar
 
-* Hiç görülmemiş kayıtlarda beş sınıflı sınıflandırma makro F1 0,69–0,82'dir; dış bilezik ve birleşik arıza neredeyse
-  kusursuz, kafes kırığı ve sağlıklı en zor sınıflardır. V1'deki ikili AUC 1,000 ile V2'deki %80 doğruluk farklı
+* Hiç görülmemiş kayıtlarda (p1) beş sınıflı sınıflandırma makro F1 0,69–0,82'dir; dış bilezik ve birleşik arıza neredeyse
+  kusursuz, kafes kırığı ve sağlıklı en zor sınıflardır. Hiç görülmemiş (rpm, yük) koşullarında (LOCO) artırmalı CNN
+  0,985 (2 tohum), ResNet18 0,926 makro F1 verir; bu fark görevin kolaylığındandır (Bölüm 5b). V1'deki ikili AUC 1,000 ile V2'deki %80 doğruluk farklı
   soruların yanıtıdır ve birbirinin yerine kullanılamaz.
 * Guilin'de her sınıf × koşul için tek kayıt vardır ve sınıflar farklı günlerde kaydedilmiştir; ses seviyesi tek başına
   ikili ayrımda AUC 0,92 verir. Bağımsız oturum genellemesi iddia edilmez.

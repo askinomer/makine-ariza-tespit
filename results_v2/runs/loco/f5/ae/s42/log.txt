@@ -1,0 +1,25 @@
+loco/f5/ae/s42 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  AE ep  1 kayıp 0.4338 doğ.kayıp 0.5541
+  AE ep  5 kayıp 0.3113 doğ.kayıp 0.5165
+  AE ep 10 kayıp 0.2284 doğ.kayıp 0.5431
+  AE ep 11 kayıp 0.2241 doğ.kayıp 0.5074
+  AE ep 14 kayıp 0.2131 doğ.kayıp 0.4942
+  AE ep 15 kayıp 0.2098 doğ.kayıp 0.4949
+  AE ep 16 kayıp 0.2094 doğ.kayıp 0.4938
+  AE ep 19 kayıp 0.2005 doğ.kayıp 0.4852
+  AE ep 20 kayıp 0.2032 doğ.kayıp 0.6350
+  AE ep 21 kayıp 0.1979 doğ.kayıp 0.4812
+  AE ep 25 kayıp 0.1909 doğ.kayıp 0.5029
+  AE ep 28 kayıp 0.1894 doğ.kayıp 0.4780
+  AE ep 30 kayıp 0.1884 doğ.kayıp 0.4926
+  AE ep 34 kayıp 0.1833 doğ.kayıp 0.4708
+  AE ep 35 kayıp 0.1844 doğ.kayıp 0.5001
+  AE ep 39 kayıp 0.1793 doğ.kayıp 0.4702
+  AE ep 40 kayıp 0.1791 doğ.kayıp 0.4951
+  AE ep 41 kayıp 0.1830 doğ.kayıp 0.4702
+  AE ep 45 kayıp 0.1780 doğ.kayıp 0.4835
+  AE ep 46 kayıp 0.1760 doğ.kayıp 0.4656
+  AE ep 48 kayıp 0.1757 doğ.kayıp 0.4583
+  AE ep 50 kayıp 0.1747 doğ.kayıp 0.4643
+  AE ep 55 kayıp 0.1741 doğ.kayıp 0.4782
+Bitti · 157 s → /content/repo/results_v2/runs/loco/f5/ae/s42

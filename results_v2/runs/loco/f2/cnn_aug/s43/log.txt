@@ -1,0 +1,20 @@
+loco/f2/cnn_aug/s43 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  log mel önbelleği + ölçekleyici: 9000 eğitim, 1500 doğrulama klibi · 55 s
+  ep  1 [full] kayıp 0.9803 doğ.kayıp 0.4026 doğ.acc 0.8193 doğ.F1 0.7955 · 48 s
+  ep  2 [full] kayıp 0.3008 doğ.kayıp 0.2056 doğ.acc 0.9760 doğ.F1 0.9762 · 39 s
+  ep  3 [full] kayıp 0.1147 doğ.kayıp 0.1442 doğ.acc 0.9433 doğ.F1 0.9422 · 28 s
+  ep  4 [full] kayıp 0.0563 doğ.kayıp 2.0755 doğ.acc 0.4480 doğ.F1 0.3176 · 27 s
+  ep  5 [full] kayıp 0.0532 doğ.kayıp 0.4420 doğ.acc 0.7827 doğ.F1 0.7214 · 28 s
+  ep  6 [full] kayıp 0.0410 doğ.kayıp 0.0157 doğ.acc 0.9993 doğ.F1 0.9993 · 27 s
+  ep  7 [full] kayıp 0.0249 doğ.kayıp 0.0149 doğ.acc 1.0000 doğ.F1 1.0000 · 27 s
+  ep  8 [full] kayıp 0.0196 doğ.kayıp 0.2427 doğ.acc 0.8913 doğ.F1 0.8827 · 27 s
+  ep  9 [full] kayıp 0.0188 doğ.kayıp 0.0206 doğ.acc 0.9960 doğ.F1 0.9960 · 27 s
+  ep 10 [full] kayıp 0.0174 doğ.kayıp 0.7450 doğ.acc 0.7513 doğ.F1 0.7170 · 27 s
+  ep 11 [full] kayıp 0.0182 doğ.kayıp 0.3358 doğ.acc 0.8413 doğ.F1 0.8358 · 27 s
+  ep 12 [full] kayıp 0.0115 doğ.kayıp 0.0247 doğ.acc 0.9953 doğ.F1 0.9953 · 27 s
+  ep 13 [full] kayıp 0.0070 doğ.kayıp 0.0122 doğ.acc 0.9987 doğ.F1 0.9987 · 27 s
+  ep 14 [full] kayıp 0.0087 doğ.kayıp 0.1097 doğ.acc 0.9680 doğ.F1 0.9678 · 27 s
+  ep 15 [full] kayıp 0.0071 doğ.kayıp 1.3375 doğ.acc 0.6240 doğ.F1 0.5324 · 27 s
+  ep 16 [full] kayıp 0.0080 doğ.kayıp 0.1074 doğ.acc 0.9600 doğ.F1 0.9596 · 27 s
+  ep 17 [full] kayıp 0.0083 doğ.kayıp 0.0211 doğ.acc 0.9953 doğ.F1 0.9953 · 27 s
+Bitti · 679 s → /content/repo/results_v2/runs/loco/f2/cnn_aug/s43

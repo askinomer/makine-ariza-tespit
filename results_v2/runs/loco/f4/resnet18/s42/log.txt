@@ -1,0 +1,33 @@
+loco/f4/resnet18/s42 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  log mel önbelleği + ölçekleyici: 9000 eğitim, 1500 doğrulama klibi · 51 s
+  ep  1 [head] kayıp 0.6945 doğ.kayıp 1.3965 doğ.acc 0.2980 doğ.F1 0.2172 · 5 s
+  ep  2 [head] kayıp 0.2318 doğ.kayıp 1.2439 doğ.acc 0.4147 doğ.F1 0.4072 · 4 s
+  ep  3 [head] kayıp 0.1382 doğ.kayıp 1.1390 doğ.acc 0.5620 doğ.F1 0.5486 · 4 s
+  ep  4 [head] kayıp 0.0965 doğ.kayıp 1.0919 doğ.acc 0.5953 doğ.F1 0.5832 · 5 s
+  ep  5 [head] kayıp 0.0713 doğ.kayıp 1.0801 doğ.acc 0.6160 doğ.F1 0.5974 · 5 s
+  ResNet18: tam ince ayara geçildi
+  ep  6 [full] kayıp 0.2187 doğ.kayıp 2.2725 doğ.acc 0.7453 doğ.F1 0.6656 · 9 s
+  ep  7 [full] kayıp 0.0016 doğ.kayıp 2.1710 doğ.acc 0.7973 doğ.F1 0.7175 · 9 s
+  ep  8 [full] kayıp 0.0002 doğ.kayıp 2.1301 doğ.acc 0.7987 doğ.F1 0.7189 · 8 s
+  ep  9 [full] kayıp 0.0007 doğ.kayıp 2.2613 doğ.acc 0.7867 doğ.F1 0.7068 · 8 s
+  ep 10 [full] kayıp 0.0009 doğ.kayıp 2.0812 doğ.acc 0.8000 doğ.F1 0.7200 · 8 s
+  ep 11 [full] kayıp 0.0013 doğ.kayıp 2.0124 doğ.acc 0.7913 doğ.F1 0.7120 · 8 s
+  ep 12 [full] kayıp 0.0008 doğ.kayıp 1.2270 doğ.acc 0.8000 doğ.F1 0.7214 · 8 s
+  ep 13 [full] kayıp 0.0015 doğ.kayıp 2.0607 doğ.acc 0.8000 doğ.F1 0.7194 · 8 s
+  ep 14 [full] kayıp 0.0003 doğ.kayıp 2.8654 doğ.acc 0.6853 doğ.F1 0.6069 · 8 s
+  ep 15 [full] kayıp 0.0004 doğ.kayıp 4.5634 doğ.acc 0.7833 doğ.F1 0.7172 · 8 s
+  ep 16 [full] kayıp 0.0000 doğ.kayıp 4.2565 doğ.acc 0.7693 doğ.F1 0.6990 · 8 s
+  ep 17 [full] kayıp 0.0019 doğ.kayıp 3.7662 doğ.acc 0.7993 doğ.F1 0.7316 · 8 s
+  ep 18 [full] kayıp 0.0095 doğ.kayıp 4.1903 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 19 [full] kayıp 0.0001 doğ.kayıp 2.4003 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 20 [full] kayıp 0.0000 doğ.kayıp 2.8906 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 21 [full] kayıp 0.0001 doğ.kayıp 4.2997 doğ.acc 0.7947 doğ.F1 0.7291 · 8 s
+  ep 22 [full] kayıp 0.0002 doğ.kayıp 4.3971 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 23 [full] kayıp 0.0151 doğ.kayıp 2.3762 doğ.acc 0.8000 doğ.F1 0.7330 · 8 s
+  ep 24 [full] kayıp 0.0000 doğ.kayıp 2.1498 doğ.acc 0.8000 doğ.F1 0.7317 · 8 s
+  ep 25 [full] kayıp 0.0002 doğ.kayıp 1.9686 doğ.acc 0.8000 doğ.F1 0.7330 · 8 s
+  ep 26 [full] kayıp 0.0016 doğ.kayıp 3.0683 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 27 [full] kayıp 0.0000 doğ.kayıp 4.2036 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 28 [full] kayıp 0.0000 doğ.kayıp 4.1308 doğ.acc 0.8000 doğ.F1 0.7333 · 8 s
+  ep 29 [full] kayıp 0.0000 doğ.kayıp 3.9270 doğ.acc 0.8000 doğ.F1 0.7330 · 8 s
+Bitti · 400 s → /content/repo/results_v2/runs/loco/f4/resnet18/s42

@@ -2,7 +2,7 @@
 
 **Proje:** Derin Öğrenme Tabanlı Akustik Rulman Arıza Tespit ve Sınıflandırma Sistemi
 **Ekip:** Ömer Faruk Aşkın, Göktuğ Ercedoğan
-**Tarih:** 3 Aralık 2026
+**Tarih:** 5 Aralık 2026
 **Depo:** github.com/askinomer/makine-ariza-tespit
 
 ## 1. Amaç
@@ -53,22 +53,30 @@ Başlıca bulgular:
 - **Az test kaydı:** Sınıf başına yalnızca 3 test kaydı var. Bu yüzden güven aralıkları geniş.
 - **Dış veri başarısız:** Ottawa ve FSTF üzerinde sonuçlar şansa yakın. Birleşik karar sistemi dış kliplerin %72–96'sında "belirsiz" diyor. Bu istenen davranış: model bilmediği alanda tahmin uydurmuyor, ancak genelleme kanıtlanmış sayılmaz.
 - **Zayıf sınıf:** Kafes arızası en zayıf sınıf.
-- **Tek tohum:** Tüm sonuçlar tek tohumla (42) elde edildi. Tohumlar arası standart sapma henüz yok.
+- **Az tohum:** p1 ve ResNet18/AE/IF sonuçları tek tohumludur (42). Artırmalı CNN'in LOCO sonucu iki tohumludur.
 
-## 5. Tamamlanmayanlar ve gerekçesi
+## 5. Koşul-dışı bırakma (LOCO) sonuçları
+
+Her katta bir (rpm, yük) koşulu tüm sınıflarıyla teste ayrıldı (9 kat, 13.500 test klibi).
+
+| Model | Makro-F1 | Yanlış alarm |
+|---|---|---|
+| CNN + veri artırma (tohum 42) | 0,998 | 0,000 |
+| CNN + veri artırma (tohum 43) | 0,972 | 0,003 |
+| CNN + veri artırma (2 tohum ortalaması) | 0,985 (sd 0,019) | 0,001 |
+| ResNet18 (tohum 42) | 0,926 | 0,151 |
+
+İkili referanslar: AE yakalama 0,97 / yanlış alarm 0,34 (hedef koşul uyarlamasıyla 0,165). IF yakalama 0,69 / yanlış alarm 0,27 (uyarlamayla 0,067).
+
+Yorum: Bölünme sızıntı denetiminden hatasız geçti. Bu yüksek değerler, tüm koşulların aynı kayıt düzeneğinden gelmesi nedeniyle büyük ölçüde ara değerlemedir. Yalnızca ses seviyesiyle bile LOCO'da ikili AUC 0,979 çıkıyor. Bu nedenle bağımsız oturum/mikrofon genellemesi olarak sunulmamalıdır. Asıl genelleme göstergesi dış veri sonuçlarıdır ve onlar şans düzeyindedir.
+
+## 6. Tamamlanmayanlar ve gerekçesi
 
 | İş | Durum | Gerekçe |
 |---|---|---|
-| Koşul-dışı bırakma (LOCO, 9 kat) | Çalıştırılmadı | Ücretsiz Colab GPU kotası iki hesapta da doldu. Yerel bilgisayar aşırı ısındığı için yerelde çalıştırılmadı. |
-| LOCO uyarlama deneyi (hedef koşulun ilk sağlıklı 10 dakikasıyla eşik) | Çalıştırılmadı | LOCO sonuçlarına bağlı. |
-| Ek tohumlar (43, 44) | Çalıştırılmadı | Aynı GPU kotası sorunu. |
-| `main` dalına birleştirme | Bekliyor | Tüm deneyler bitince yapılacak. |
+| Ek tohum 44 | Tamamlanmadı | Ücretsiz Colab GPU kotası ve oturum süreleri. Artırmalı CNN için tohum 42 ve 43 var. |
+| ResNet18 / AE / IF çoklu tohum | Çalıştırılmadı | Aynı kota sorunu, bu modellerde tohumlar arası sd yok. |
+| Arayüz modeli | p1 kat 0 modeli | LOCO modelleriyle yeniden paketlenmedi. |
+| `main` dalına birleştirme | Bekliyor | Ekip onayıyla yapılacak. |
 
-Bu eksikler nedeniyle LOCO ve çok tohumlu sonuçlar rapora konmadı. Hiçbir değer tahmin edilmedi veya uydurulmadı.
-
-## 6. Plan (yarın)
-
-1. Göktuğ'un Colab hesabıyla LOCO deneylerini çalıştırmak (CNN+aug, ResNet18, AE, IF).
-2. Mümkünse tohum 43 ve 44'ü eklemek.
-3. Değerlendirme ve kalibrasyonu yeniden çalıştırmak, rapor ve README'yi güncellemek.
-4. Dalı `main`'e birleştirmek.
+Hiçbir değer tahmin edilmedi veya uydurulmadı. Tüm sayılar kayıtlı sonuç dosyalarından alınmıştır.
