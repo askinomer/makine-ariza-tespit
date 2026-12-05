@@ -1,0 +1,25 @@
+loco/f5/cnn_aug/s43 · cihaz cuda · eğitim 9000 klip (1800 sağlıklı), doğrulama 1500
+  log mel önbelleği + ölçekleyici: 9000 eğitim, 1500 doğrulama klibi · 58 s
+  ep  1 [full] kayıp 1.0033 doğ.kayıp 0.3954 doğ.acc 0.9120 doğ.F1 0.9077 · 56 s
+  ep  2 [full] kayıp 0.3089 doğ.kayıp 0.2695 doğ.acc 0.8427 doğ.F1 0.8136 · 47 s
+  ep  3 [full] kayıp 0.1190 doğ.kayıp 0.0793 doğ.acc 0.9987 doğ.F1 0.9987 · 37 s
+  ep  4 [full] kayıp 0.0875 doğ.kayıp 0.9919 doğ.acc 0.6333 doğ.F1 0.5792 · 34 s
+  ep  5 [full] kayıp 0.0533 doğ.kayıp 0.0146 doğ.acc 1.0000 doğ.F1 1.0000 · 30 s
+  ep  6 [full] kayıp 0.0599 doğ.kayıp 0.9927 doğ.acc 0.5207 doğ.F1 0.4765 · 28 s
+  ep  7 [full] kayıp 0.0277 doğ.kayıp 0.0147 doğ.acc 1.0000 doğ.F1 1.0000 · 28 s
+  ep  8 [full] kayıp 0.0242 doğ.kayıp 0.1570 doğ.acc 0.9240 doğ.F1 0.9212 · 28 s
+  ep  9 [full] kayıp 0.0225 doğ.kayıp 2.5442 doğ.acc 0.4533 doğ.F1 0.3901 · 28 s
+  ep 10 [full] kayıp 0.0302 doğ.kayıp 0.0387 doğ.acc 0.9960 doğ.F1 0.9960 · 30 s
+  ep 11 [full] kayıp 0.0127 doğ.kayıp 0.0012 doğ.acc 1.0000 doğ.F1 1.0000 · 28 s
+  ep 12 [full] kayıp 0.0094 doğ.kayıp 0.0005 doğ.acc 1.0000 doğ.F1 1.0000 · 27 s
+  ep 13 [full] kayıp 0.0084 doğ.kayıp 0.0008 doğ.acc 1.0000 doğ.F1 1.0000 · 28 s
+  ep 14 [full] kayıp 0.0107 doğ.kayıp 0.0008 doğ.acc 1.0000 doğ.F1 1.0000 · 28 s
+  ep 15 [full] kayıp 0.0080 doğ.kayıp 0.5813 doğ.acc 0.8040 doğ.F1 0.7421 · 27 s
+  ep 16 [full] kayıp 0.0054 doğ.kayıp 0.0016 doğ.acc 1.0000 doğ.F1 1.0000 · 28 s
+  ep 17 [full] kayıp 0.0063 doğ.kayıp 0.0388 doğ.acc 0.9907 doğ.F1 0.9907 · 28 s
+  ep 18 [full] kayıp 0.0060 doğ.kayıp 0.0095 doğ.acc 0.9967 doğ.F1 0.9967 · 27 s
+  ep 19 [full] kayıp 0.0069 doğ.kayıp 0.0308 doğ.acc 0.9993 doğ.F1 0.9993 · 27 s
+  ep 20 [full] kayıp 0.0070 doğ.kayıp 0.0076 doğ.acc 0.9987 doğ.F1 0.9987 · 27 s
+  ep 21 [full] kayıp 0.0041 doğ.kayıp 0.0013 doğ.acc 1.0000 doğ.F1 1.0000 · 27 s
+  ep 22 [full] kayıp 0.0045 doğ.kayıp 0.0021 doğ.acc 1.0000 doğ.F1 1.0000 · 27 s
+Bitti · 859 s → /content/repo/results_v2/runs/loco/f5/cnn_aug/s43

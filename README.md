@@ -113,7 +113,12 @@ verilemediğinde **belirsiz** kararı. Ayrıntılı rapor: [`docs/V2_REPORT.md`]
 **Sonuçlar (Guilin içi, kayıt bazlı 3 kat, tohum 42, 15 görülmemiş test kaydı):** makro F1 — özel CNN 0,686,
 CNN + artırma 0,804 [0,674; 0,940], ResNet18 0,818. İkili: autoencoder yanlış alarm %1 / yakalama %74. Yalnızca ses
 seviyesi ikili ayrımda AUC 0,92 verir (kayıt/oturum etkisi). Dış veride (Ottawa, FSTF) sınıflandırma şans düzeyinde;
-birleşik karar bu kayıtların %72–96'sına “belirsiz” der. **Koşul-dışı bırakma (LOCO) henüz çalıştırılmadı** (Colab GPU kotası).
+birleşik karar bu kayıtların %72–96'sına “belirsiz” der.
+
+**Koşul-dışı bırakma (LOCO, 9 kat, görülmemiş rpm/yük):** makro F1 — CNN + artırma 0,985 (tohum 42: 0,998; tohum 43: 0,972),
+ResNet18 0,926 (tek tohum). AE yakalama 0,97 / yanlış alarm 0,34; Isolation Forest 0,69 / 0,27 (hedef koşul uyarlamasıyla
+yanlış alarm 0,165 / 0,067). Bu yüksek değerler tüm koşulların aynı kayıt düzeneğinden gelmesine bağlı bir ara değerleme
+sonucudur, bağımsız genelleme kanıtı değildir (bkz. rapor Bölüm 5b). Ek tohum 44 ve ResNet18 çoklu tohum tamamlanmadı.
 
 ```bash
 # ortam
