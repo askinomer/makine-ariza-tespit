@@ -139,7 +139,8 @@ python web_v2/server.py
 Sonuçların kaynağı: `results_v2/runs/<protokol>/f<kat>/<model>/s<tohum>/` (meta, eğitim geçmişi, günlük; tahmin
 dosyaları `preds.npz` Git'e girmez), `results_v2/tables/*.csv`, `results_v2/summary.json`, `results_v2/decision.json`,
 `results_v2/data/` (bütünlük, kayıt zamanlaması, bölünme özeti, manifest ve bölünmelerin sıkıştırılmış kopyası).
-Model paketi (`checkpoints_v2/`) ve veri (`data/v2/`) Git'e girmez; yukarıdaki komutlarla yeniden üretilir.
+Arayüzün model paketi (`checkpoints_v2/bundle/`, 7,6 MB) depoya eklidir; diğer ağırlıklar (`checkpoints_v2/` altındaki kat
+modelleri) ve veri (`data/v2/`) Git'e girmez, yukarıdaki komutlarla yeniden üretilir.
 
 ---
 
