@@ -12,6 +12,20 @@ const NA = '<span class="na">henüz ölçülmedi</span>';
 const S = { info: null, src: null, snr: null, data: null, uploads: [], req: 0, cam: false, aeView: "in", results: null };
 const CLS_TR = { normal: "Sağlıklı", outer: "Dış bilezik", inner: "İç bilezik", cage: "Kafes kırığı", compound: "Birleşik iç-dış" };
 const CLS_COL = { normal: "#3d7a50", outer: "#2c5f8d", inner: "#b0632d", cage: "#7a5aa0", compound: "#c4a35a" };
+const RESULT_TR = {
+  normal: ["Rulman sağlıklı görünüyor", "Kayıtta modelin tanıdığı arızalardan birine rastlanmadı."],
+  outer: ["Dış bilezikte arıza", "Rulmanın dış halkasında hasar belirtisi var. Rulmanın kontrol edilmesi önerilir."],
+  inner: ["İç bilezikte arıza", "Mile oturan iç halkada hasar belirtisi var. Rulmanın kontrol edilmesi önerilir."],
+  cage: ["Kafes kırığı", "Bilyaları arasında tutan kafeste hasar belirtisi var. Rulmanın kontrol edilmesi önerilir."],
+  compound: ["İç ve dış bilezikte arıza", "İki halkada birden hasar belirtisi var. Rulmanın kontrol edilmesi önerilir."],
+};
+const UNSURE_TR = {
+  ood: "Bu ses, modelin öğrendiği rulman seslerine benzemiyor. Yanlış teşhis koymamak için sonuç verilmedi.",
+  low_confidence: "Model hiçbir sonuca yeterince ihtimal vermedi.",
+  window_disagreement: "Kaydın farklı bölümleri farklı sonuçlara işaret ediyor.",
+};
+const UNSURE_DEFAULT = "Kullandığımız iki model bu kayıtta aynı fikirde değil.";
+const prob = (v) => (v > 0.995 ? ">%99" : v < 0.005 ? "<%1" : pct(v, 0));
 const MODEL_TR = { cnn: "Özel CNN", cnn_aug: "Özel CNN + artırma", resnet18: "ResNet18", resnet18_aug: "ResNet18 + artırma", ae: "CNN autoencoder", iforest: "Isolation Forest" };
 
 async function api(p, o) {
@@ -107,15 +121,14 @@ async function init() {
   if (!S.info.ready) {
     const b = $("#banner"); b.hidden = false;
     b.textContent = "Model paketi bulunamadı (checkpoints_v2/bundle). Arayüz analiz yapmaz ve skor göstermez; README'deki V2 adımlarıyla paketi oluşturun.";
-    $("#rec-title").textContent = "Model paketi yok";
+    $("#drop").hidden = true; $$(".try").forEach((x) => (x.hidden = true));
     return;
   }
-  $("#ex-list").innerHTML = S.info.examples.map((e, i) => `
-    <li><button type="button" class="ex" data-src="${esc(e.id)}">
-      <span class="t">${i + 1}. ${esc(e.label_tr)}<small>${e.rpm} rpm · %${e.load} yük · dosya ${e.part}, klip ${e.clip}</small></span></button></li>`).join("");
+  $$("[data-examples]").forEach((b) => (b.innerHTML = S.info.examples.map((e) =>
+    `<button type="button" class="chip" data-src="${esc(e.id)}">${esc(CLS_TR[e.label])}</button>`).join("")));
   renderMeta();
   const q = new URLSearchParams(location.search);
-  const ex = S.info.examples.find((e) => e.label === q.get("ornek")) || S.info.examples[0];
+  const ex = S.info.examples.find((e) => e.label === q.get("ornek"));
   if (["10", "20"].includes(q.get("gurultu"))) {
     S.snr = q.get("gurultu");
     $$("#snr-seg button").forEach((x) => x.classList.toggle("on", x.dataset.snr === S.snr));
@@ -125,13 +138,15 @@ async function init() {
 function openTab(name) {
   $$(".tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === name));
   $$(".tab").forEach((t) => t.classList.toggle("on", t.id === `tab-${name}`));
-  requestAnimationFrame(drawTech);
+  requestAnimationFrame(() => { drawWave(); drawTech(); });
 }
 
 function bind() {
   $$(".tabs button").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#${b.dataset.tab}`); openTab(b.dataset.tab); }));
   if (["teknik", "sonuclar", "teshis"].includes(location.hash.slice(1))) openTab(location.hash.slice(1));
-  document.addEventListener("click", (e) => { const b = e.target.closest(".ex"); if (b) select(b.dataset.src); });
+  document.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) select(b.dataset.src); });
+  $("#again").addEventListener("click", showStart);
+  $(".brand").addEventListener("click", () => { history.replaceState(null, "", "#teshis"); openTab("teshis"); showStart(); });
   $("#snr-seg").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     S.snr = b.dataset.snr || null;
@@ -163,13 +178,25 @@ function bind() {
   ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("over")));
   drop.addEventListener("drop", (e) => { e.preventDefault(); upload(e.dataTransfer.files[0]); });
   window.addEventListener("dragover", (e) => e.preventDefault());
-  window.addEventListener("drop", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => { e.preventDefault(); if (!drop.contains(e.target) && e.dataTransfer.files[0]) { openTab("teshis"); upload(e.dataTransfer.files[0]); } });
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawWave(); drawTech(); }, 80); });
 }
 
+function showStart(msg) {
+  S.req++; S.src = null; S.data = null;
+  $("#audio").pause(); $("#busy").hidden = true;
+  $("#result").hidden = true; $("#start").hidden = false;
+  $("#tech-body").hidden = true; $("#tech-empty").hidden = false;
+  const er = $("#start-err"), t = typeof msg === "string" ? msg : "";
+  er.textContent = t; er.hidden = !t;
+}
 function select(src) {
-  S.src = src;
-  $$(".ex").forEach((b) => b.classList.toggle("on", b.dataset.src === src));
+  S.src = src; S.data = null;
+  $$(".chip").forEach((b) => b.classList.toggle("on", b.dataset.src === src));
+  const ex = S.info.examples.find((e) => e.id === src), up = S.uploads.find((u) => u.src === src);
+  $("#start").hidden = true; $("#result").hidden = false;
+  $("#rec-kind").textContent = ex ? "Örnek kayıt" : "Yüklediğiniz kayıt";
+  $("#rec-title").textContent = ex ? ex.label_tr : up ? up.name : "";
   setAudio(); analyze();
 }
 function setAudio() { const a = $("#audio"); a.pause(); a.src = `/api/audio?src=${encodeURIComponent(S.src)}&snr=${S.snr || ""}`; a.load(); }
@@ -180,54 +207,62 @@ function updTime() {
 }
 async function upload(file) {
   if (!file) return;
-  if (file.size > 40 * 1024 * 1024) { toast("Dosya çok büyük (en fazla 40 MB)."); return; }
+  if (!S.info || !S.info.ready) return;
+  if (file.size > 40 * 1024 * 1024) { showStart("Dosya çok büyük. En fazla 40 MB yükleyebilirsiniz."); return; }
+  $("#drop").classList.add("sending");
   try {
     const r = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "Yükleme başarısız.");
-    S.uploads.unshift(j); S.uploads = S.uploads.slice(0, 6);
-    $("#up-list").innerHTML = S.uploads.map((u) => `<li><button type="button" class="ex" data-src="${esc(u.src)}">
-      <span class="t">${esc(u.name)}<small>yüklenen kayıt</small></span><span class="tag unk">bilinmiyor</span></button></li>`).join("");
+    S.uploads = [j];
     select(j.src);
-  } catch (e) { toast(e.message); }
+  } catch (e) { showStart(e.message); }
+  finally { $("#drop").classList.remove("sending"); }
 }
 async function analyze() {
   const id = ++S.req;
-  $("#result").classList.add("loading"); $("#busy").hidden = false;
+  $("#busy").hidden = false; $("#outcome").classList.toggle("loading", !!S.data); $("#outcome").hidden = !S.data;
   try {
     const d = await api(`/api/analyze?src=${encodeURIComponent(S.src)}&snr=${S.snr || ""}`);
     if (id !== S.req) return;
-    S.data = d; render();
+    S.data = d; $("#outcome").hidden = false; render();
   } catch (e) {
-    if (id === S.req) {
-      toast(e.message);
-      S.data = null;
-      $("#v-label").textContent = "Analiz edilemedi"; $("#verdict").className = "verdict-card uncertain";
-      $("#v-reason").textContent = e.message; $("#probs").innerHTML = ""; $("#checks").innerHTML = "";
-    }
-  } finally { if (id === S.req) { $("#result").classList.remove("loading"); $("#busy").hidden = true; } }
+    if (id === S.req) showStart(e.message);
+  } finally { if (id === S.req) { $("#outcome").classList.remove("loading"); $("#busy").hidden = true; } }
 }
 
 /* ---------- teşhis ---------- */
 function render() {
-  const d = S.data, r = d.result, ex = d.example, m = d.meta;
-  $("#rec-kind").textContent = ex ? "Örnek kayıt" : "Yüklenen kayıt";
-  $("#rec-title").textContent = ex ? `${ex.label_tr} rulman kaydı` : d.name;
-  const meta = [d.name, `${fmt(m.duration, 1)} sn`, `${m.orig_sr.toLocaleString("tr-TR")} Hz`, `${m.channels} kanal`, m.format, `${fmt(m.size_bytes / 1048576, 1)} MB`];
-  if (ex) meta.push(`${ex.rpm} rpm · %${ex.load} yük`);
-  if (d.snr) meta.push(`+${d.snr} dB SNR gürültü`);
-  $("#rec-meta").textContent = meta.join(" · ");
+  const d = S.data, r = d.result, ex = d.example, m = d.meta, unsure = r.decision === "uncertain";
+  const order = S.info.classes, sorted = [...order].sort((a, b) => r.probs[b] - r.probs[a]);
+  const top = sorted[0], second = sorted[1], cls = unsure ? null : r.decision === "normal" ? "normal" : order[r.class_index];
 
+  // sonuç
   $("#verdict").className = `verdict-card ${r.decision}`;
-  $("#v-label").textContent = r.decision === "uncertain" ? "Belirsiz — güvenilir karar verilemedi" : r.label_tr;
-  $("#v-reason").textContent = r.reason_tr;
-  const order = S.info.classes;
-  const top = order.reduce((a, c) => (r.probs[c] > r.probs[a] ? c : a), order[0]);
-  $("#probs").innerHTML = order.map((c) => `<div class="prob ${c === top ? "top " + (c === "normal" ? "normal" : "fault") : ""}">
-    <span>${CLS_TR[c]}</span><span class="bar"><i style="width:${(r.probs[c] * 100).toFixed(1)}%"></i></span><span class="v">${fmt(r.probs[c], 3)}</span></div>`).join("");
+  $("#bearing").setAttribute("class", `bearing f-${cls || "none"}`);
+  $("#v-label").textContent = unsure ? "Kesin bir şey söyleyemiyoruz" : RESULT_TR[cls][0];
+  let why = unsure ? UNSURE_TR[r.reason] || UNSURE_DEFAULT : RESULT_TR[cls][1];
+  if (!unsure && r.probs[second] >= 0.15) why += ` İkinci ihtimal: ${CLS_TR[second].toLocaleLowerCase("tr")} (${prob(r.probs[second])}).`;
+  if (d.snr) why += ` Kayda ${d.snr} dB SNR gürültü eklendi.`;
+  $("#v-reason").textContent = why;
+  $("#v-conf").hidden = unsure;
+  $("#v-pct").textContent = unsure ? "" : prob(r.probs[cls]);
+  $("#probs-box").hidden = unsure;
+  $("#probs").innerHTML = order.map((c) => `<div class="prob ${c === top ? "lead " + (c === "normal" ? "normal" : "fault") : ""}">
+    <span>${CLS_TR[c]}</span><span class="bar"><i style="width:${(r.probs[c] * 100).toFixed(1)}%"></i></span><span class="v">${prob(r.probs[c])}</span></div>`).join("");
+  $("#notes").innerHTML = ex ? "" : '<div class="note">Model tek bir test düzeneğinin rulman sesleriyle eğitildi. Başka bir makine, mikrofon veya ortamda yanılabilir; kesin teşhis için rulmanı kontrol ettirin.</div>';
 
-  const g = r.gates, P = S.info.policy;
+  // teknik detay
+  $("#tech-empty").hidden = true; $("#tech-body").hidden = false;
+  $("#tech-title").textContent = ex ? `Örnek: ${ex.label_tr}` : d.name;
+  const meta = [d.name, `${fmt(m.duration, 1)} sn`, `${m.orig_sr.toLocaleString("tr-TR")} Hz`, `${m.channels} kanal`, m.format, `${fmt(m.size_bytes / 1048576, 1)} MB`];
+  if (ex) meta.push(`${ex.rpm} rpm`, `%${ex.load} yük`);
+  $("#rec-meta").textContent = meta.join(" · ");
+  $("#tech-reason").textContent = [`${r.label_tr}. ${r.reason_tr}`, ...d.notes].join(" ");
+
+  const g = r.gates;
   const rows = [
+    ["En yüksek olasılık", null, `${CLS_TR[r.top_class]} ${fmt(r.confidence, 3)}`],
     ["Alan içi ses", r.ood.score <= r.ood.threshold, `${r.ood.method} ${fmt(r.ood.score, 2)} ≤ ${fmt(r.ood.threshold, 2)}`],
     ["Kalibre güven", r.confidence >= g.min_confidence, `${fmt(r.confidence, 3)} ≥ ${fmt(g.min_confidence, 2)}`],
     ["Pencere uyumu", g.window_agreement >= g.min_window_agreement, `${pct(g.window_agreement, 0)} ≥ ${pct(g.min_window_agreement, 0)}`],
@@ -248,9 +283,6 @@ function render() {
       row("Alan dışı skoru", fmt(c.ood.score, 2), fmt(r.ood.score, 2)) + row("AE skoru / eşik", `${fmt(c.ae.score, 3)} / ${fmt(c.ae.threshold, 3)}`, `${fmt(r.ae.score, 3)} / ${fmt(r.ae.threshold, 3)}`) + "</tbody>";
   } else nb.hidden = true;
 
-  const notes = d.notes.map((n) => `<div class="note info">${esc(n)}</div>`);
-  if (!ex) notes.push('<div class="note">Model yalnızca Guilin test düzeneğindeki rulman sesleriyle eğitildi. Farklı bir makine, mikrofon veya ortamda sonuç güvenilir değildir; her türlü makine için teşhis iddiası yoktur.</div>');
-  $("#notes").innerHTML = notes.join("");
   drawWave(); updTime(); drawTech();
 }
 
