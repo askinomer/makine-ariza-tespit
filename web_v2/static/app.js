@@ -112,8 +112,7 @@ async function init() {
   }
   $("#ex-list").innerHTML = S.info.examples.map((e, i) => `
     <li><button type="button" class="ex" data-src="${esc(e.id)}">
-      <span class="t">${i + 1}. ${esc(e.label_tr)}<small>${e.rpm} rpm · %${e.load} yük · dosya ${e.part}, klip ${e.clip}</small></span>
-      <span class="tag ${e.label === "normal" ? "ok" : "bad"}">${e.label === "normal" ? "sağlıklı" : "arızalı"}</span></button></li>`).join("");
+      <span class="t">${i + 1}. ${esc(e.label_tr)}<small>${e.rpm} rpm · %${e.load} yük · dosya ${e.part}, klip ${e.clip}</small></span></button></li>`).join("");
   renderMeta();
   const q = new URLSearchParams(location.search);
   const ex = S.info.examples.find((e) => e.label === q.get("ornek")) || S.info.examples[0];
@@ -204,7 +203,7 @@ async function analyze() {
       toast(e.message);
       S.data = null;
       $("#v-label").textContent = "Analiz edilemedi"; $("#verdict").className = "verdict-card uncertain";
-      $("#v-reason").textContent = e.message; $("#probs").innerHTML = ""; $("#checks").innerHTML = ""; $("#v-truth").innerHTML = "";
+      $("#v-reason").textContent = e.message; $("#probs").innerHTML = ""; $("#checks").innerHTML = "";
     }
   } finally { if (id === S.req) { $("#result").classList.remove("loading"); $("#busy").hidden = true; } }
 }
@@ -212,23 +211,16 @@ async function analyze() {
 /* ---------- teşhis ---------- */
 function render() {
   const d = S.data, r = d.result, ex = d.example, m = d.meta;
-  $("#rec-kind").textContent = ex ? "Örnek kayıt · bağımsız test kaydı" : "Yüklenen kayıt";
+  $("#rec-kind").textContent = ex ? "Örnek kayıt" : "Yüklenen kayıt";
   $("#rec-title").textContent = ex ? `${ex.label_tr} rulman kaydı` : d.name;
   const meta = [d.name, `${fmt(m.duration, 1)} sn`, `${m.orig_sr.toLocaleString("tr-TR")} Hz`, `${m.channels} kanal`, m.format, `${fmt(m.size_bytes / 1048576, 1)} MB`];
-  if (ex) meta.push(`${ex.rpm} rpm · %${ex.load} yük (veri seti bilgisi)`);
+  if (ex) meta.push(`${ex.rpm} rpm · %${ex.load} yük`);
   if (d.snr) meta.push(`+${d.snr} dB SNR gürültü`);
   $("#rec-meta").textContent = meta.join(" · ");
 
   $("#verdict").className = `verdict-card ${r.decision}`;
   $("#v-label").textContent = r.decision === "uncertain" ? "Belirsiz — güvenilir karar verilemedi" : r.label_tr;
   $("#v-reason").textContent = r.reason_tr;
-  if (ex) {
-    const ok = r.decision === "uncertain" ? null : (r.decision === "normal" ? ex.label === "normal" : CLASS_OF(r.class_index) === ex.label);
-    $("#v-truth").innerHTML = `Gerçek etiket: <b>${esc(ex.label_tr)}</b><br>` +
-      (ok === null ? "Karar verilmedi (belirsiz)" : `Karar <b class="${ok ? "ok" : "bad"}">${ok ? "doğru" : "yanlış"}</b>`) +
-      `<br><span class="muted">${esc(ex.source_recording_id)}</span>`;
-  } else $("#v-truth").innerHTML = '<span class="muted">Gerçek durum bilinmiyor</span>';
-
   const order = S.info.classes;
   const top = order.reduce((a, c) => (r.probs[c] > r.probs[a] ? c : a), order[0]);
   $("#probs").innerHTML = order.map((c) => `<div class="prob ${c === top ? "top " + (c === "normal" ? "normal" : "fault") : ""}">
@@ -261,7 +253,6 @@ function render() {
   $("#notes").innerHTML = notes.join("");
   drawWave(); updTime(); drawTech();
 }
-const CLASS_OF = (i) => (i >= 0 ? S.info.classes[i] : null);
 
 function drawWave() {
   const d = S.data, { ctx, w, h } = sizeCanvas($("#wave"));

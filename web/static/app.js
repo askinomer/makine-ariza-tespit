@@ -127,7 +127,6 @@ function renderExamples() {
     <li><button type="button" class="ex" data-src="${esc(e.id)}">
       <span class="k">${i + 1}</span>
       <span class="t">${esc(e.name)}<small>${e.part}. dosya · ${e.clip * 10}–${e.clip * 10 + 10}. saniye</small></span>
-      <span class="tag ${e.fault ? "bad" : "ok"}">${e.fault ? "arızalı" : "sağlam"}</span>
     </button></li>`).join("");
 }
 
@@ -136,7 +135,6 @@ function renderUploads() {
     <li><button type="button" class="ex" data-src="${esc(u.src)}">
       <span class="k">↑</span>
       <span class="t">${esc(u.name)}<small>yüklenen kayıt</small></span>
-      <span class="tag unk">bilinmiyor</span>
     </button></li>`).join("");
 }
 
@@ -207,7 +205,7 @@ const MODEL_FOOT = {
 
 function renderResult() {
   const d = S.data, ex = d.example;
-  $("#rec-kind").textContent = ex ? (ex.fault ? "Arızalı rulman · örnek kayıt" : "Sağlam rulman · örnek kayıt") : "Yüklenen kayıt";
+  $("#rec-kind").textContent = ex ? "Örnek kayıt" : "Yüklenen kayıt";
   $("#rec-title").textContent = ex ? ex.name : d.name;
   const meta = [d.name, `${fmt(d.duration, 1)} sn`];
   if (ex) meta.push(`${ex.rpm} rpm`, `%${ex.load} yük`);
@@ -241,16 +239,8 @@ function renderResult() {
     $(".vc-foot", card).textContent = MODEL_FOOT[m](d);
   }
 
-  // gerçek durum
-  if (ex) {
-    const parts = MODEL_ORDER.filter((m) => d.models[m]).map((m) => {
-      const ok = d.models[m].anomalous === ex.fault;
-      return `${MODEL_NAME[m]} <b class="${ok ? "ok" : "bad"}">${ok ? "doğru" : "yanlış"}</b>`;
-    });
-    $("#truth").innerHTML = `Gerçek durum: <b>${ex.fault ? "arızalı" : "sağlam"}</b>. ${parts.join(", ")} karar verdi.`;
-  } else {
-    $("#truth").innerHTML = "Bu kaydın gerçek durumu bilinmiyor. Modeller yalnızca bu veri setindeki rulman düzeneğinin sesiyle eğitildi; başka bir makinede sonuç güvenilir değildir.";
-  }
+  // yüklenen kayıtlar için kapsam uyarısı
+  $("#truth").innerHTML = ex ? "" : "Modeller yalnızca bu veri setindeki rulman düzeneğinin sesiyle eğitildi; başka bir makinede sonuç güvenilir değildir.";
 
   // notlar
   const notes = d.notes.map((n) => `<div class="note info">${esc(n)}</div>`);
@@ -536,20 +526,16 @@ async function runAll(scroll = true) {
   }
   $("#batch-sub").textContent = S.snr ? `+${S.snr} dB beyaz gürültüyle` : "gürültüsüz";
   const ms = MODEL_ORDER.filter((m) => rows[0] && rows[0].models[m]);
-  const correct = Object.fromEntries(ms.map((m) => [m, 0]));
   const body = rows.map((r) => {
     const ex = r.example;
     const cells = ms.map((m) => {
-      const v = r.models[m], ok = v.anomalous === ex.fault;
-      correct[m] += ok;
+      const v = r.models[m];
       return `<td><span class="sc">${fmt(v.score, 3)}</span>
-        <span class="res ${v.anomalous ? "bad" : "ok"}">${v.anomalous ? "arıza şüphesi" : "normal"}</span>
-        <span class="mark-r">${ok ? "doğru" : "yanlış"}</span></td>`;
+        <span class="res ${v.anomalous ? "bad" : "ok"}">${v.anomalous ? "arıza şüphesi" : "normal"}</span></td>`;
     }).join("");
-    return `<tr class="click" data-src="${esc(ex.id)}"><td>${esc(ex.name)}</td>
-      <td><span class="dot ${ex.fault ? "bad" : "ok"}"></span>${ex.fault ? "arızalı" : "sağlam"}</td>${cells}</tr>`;
+    return `<tr class="click" data-src="${esc(ex.id)}"><td>${esc(ex.name)}</td>${cells}</tr>`;
   }).join("");
-  const head = `<thead><tr><th>Kayıt</th><th>Gerçek</th>${ms.map((m) => `<th>${MODEL_NAME[m]} <span class="muted">· eşik ${fmt(rows[0].models[m].threshold, 3)}</span></th>`).join("")}</tr></thead>`;
+  const head = `<thead><tr><th>Kayıt</th>${ms.map((m) => `<th>${MODEL_NAME[m]} <span class="muted">· eşik ${fmt(rows[0].models[m].threshold, 3)}</span></th>`).join("")}</tr></thead>`;
   $("#batch-table").innerHTML = head + `<tbody>${body}</tbody>`;
 
   // ayrım payı: en düşük arıza skoru / en yüksek sağlam skor
@@ -558,8 +544,8 @@ async function runAll(scroll = true) {
     const n = rows.filter((r) => !r.example.fault).map((r) => r.models[m].score);
     return f.length && n.length ? `${MODEL_NAME[m]} ${fmt(Math.min(...f) / Math.max(...n), 2)}` : null;
   }).filter(Boolean);
-  let foot = ms.map((m) => `${MODEL_NAME[m]} ${correct[m]}/${rows.length} doğru`).join(" · ") + ".";
-  if (sep.length) foot += ` Ayrım payı (en düşük arıza skoru ÷ sağlam kaydın skoru): ${sep.join(" · ")}; 1'den büyükse arızalı kayıtlar sağlam kayıttan daha yüksek skor almıştır.`;
+  let foot = "";
+  if (sep.length) foot += `Ayrım payı (en düşük arıza skoru ÷ sağlam kaydın skoru): ${sep.join(" · ")}; 1'den büyükse arızalı kayıtlar sağlam kayıttan daha yüksek skor almıştır.`;
   if (S.snr) foot += " Gürültüde sağlam kayıt eşiği aşabilir, ama sıralama korunur: eşik gürültülü sağlam kayıtlarla yeniden ayarlanmalıdır.";
   $("#batch-foot").textContent = foot;
 }

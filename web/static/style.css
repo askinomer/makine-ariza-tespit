@@ -226,7 +226,6 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--rule-2)
 .res { font-weight: 500; }
 .res.ok { color: var(--ok); }
 .res.bad { color: var(--bad); }
-.mark-r { font-size: 12px; margin-left: 6px; color: var(--muted); }
 .sc { font-family: var(--mono); font-size: 13px; }
 
 /* ---------- yöntem ---------- */

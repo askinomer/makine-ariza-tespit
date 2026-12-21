@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; }
 .tabs button.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
 .banner { background: var(--unc-soft); border-bottom: 1px solid #ecdcae; color: var(--ink); padding: 10px 26px; font-size: 14px; text-align: center; }
 
-main { padding: 26px 0 40px; }
+main.wrap { padding-top: 26px; padding-bottom: 40px; }
 .tab { display: none; }
 .tab.on { display: block; }
 
@@ -99,9 +99,6 @@ main { padding: 26px 0 40px; }
 .verdict-card.fault .v-label { color: var(--bad); }
 .verdict-card.uncertain .v-label { color: var(--unc); }
 .v-reason { font-size: 14px; color: var(--ink-2); margin-top: 4px; max-width: 46em; }
-.v-truth { font-size: 13px; color: var(--ink-2); text-align: right; min-width: 180px; }
-.v-truth b.ok { color: var(--ok); }
-.v-truth b.bad { color: var(--bad); }
 
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 .cols > * { min-width: 0; }
@@ -172,5 +169,4 @@ main { padding: 26px 0 40px; }
   .wrap { padding: 0 16px; }
   .prob { grid-template-columns: 110px 1fr 48px; }
   .verdict-card { flex-direction: column; align-items: flex-start; }
-  .v-truth { text-align: left; }
 }
